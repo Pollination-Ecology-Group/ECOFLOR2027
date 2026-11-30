@@ -572,8 +572,16 @@ function doPost(e) {
       items.forEach(item => {
         const rowNum = rowById[String(item.Submission_ID || '').trim()];
         if (!rowNum) return;
+        // Only write non-empty decisions so an unreviewed row from one browser never overwrites a decided row from another reviewer
+        const hasDecision = Boolean(
+          (item.Final_format && String(item.Final_format).trim() !== '') ||
+          (item.Session_ID && String(item.Session_ID).trim() !== '') ||
+          (item.Status && String(item.Status).trim() !== '' && String(item.Status).trim() !== 'Pending') ||
+          (item.Review_notes && String(item.Review_notes).trim() !== '')
+        );
+        if (action === 'bulkSaveDecisions' && !hasDecision) return;
         fields.forEach(f => {
-          if (item[f] !== undefined) {
+          if (item[f] !== undefined && String(item[f]).trim() !== '') {
             const colIdx = headers.indexOf(f);
             if (colIdx >= 0) {
               subSheet.getRange(rowNum, colIdx + 1).setValue(item[f]);
