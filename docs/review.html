@@ -1248,7 +1248,7 @@
 
     let state = loadState();
 
-    const DEFAULT_GAS_URL = ""; // Paste deployed Google Apps Script Web App URL here for zero-click cloud sync
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyEYfNTobeScDV_1B1rlXlMDZLAZogkWXNwsSP4PpfZKUTYsZ_P08vTSN3jAVjJmAUf/exec"; // Live Google Sheet Web App URL
 
     function loadState() {
       const baseSubmissions = JSON.parse(JSON.stringify(INITIAL_SUBMISSIONS));
@@ -1305,7 +1305,7 @@
             sessions: latestParsed.sessions || JSON.parse(JSON.stringify(INITIAL_SESSIONS)),
             slots: latestParsed.slots || JSON.parse(JSON.stringify(INITIAL_SLOTS)),
             reviews: mergedReviews,
-            gasUrl: latestParsed.gasUrl || DEFAULT_GAS_URL,
+            gasUrl: DEFAULT_GAS_URL || latestParsed.gasUrl,
             activeReviewer: latestParsed.activeReviewer || "Jakub Štenc",
             batchMode: latestParsed.batchMode || "MY_BATCH"
           };
