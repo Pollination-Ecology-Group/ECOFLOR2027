@@ -1245,10 +1245,9 @@
     ];
 
     const STORAGE_KEY = "ecoflor2027_committee_state_v10";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycby5XOhgjSLh1koUSIuSiEL1WyEAOtRXNuaMDey_A20QrQf3tZO2kr3ORvI3jnCBCLOq/exec"; // Live Google Sheet Web App URL
 
     let state = loadState();
-
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycby5XOhgjSLh1koUSIuSiEL1WyEAOtRXNuaMDey_A20QrQf3tZO2kr3ORvI3jnCBCLOq/exec"; // Live Google Sheet Web App URL
 
     function loadState() {
       const baseSubmissions = JSON.parse(JSON.stringify(INITIAL_SUBMISSIONS));
@@ -1349,14 +1348,15 @@
               body: JSON.stringify({ action: "bulkSaveDecisions", items: decidedItems })
             });
           }
-          for (const rv of state.reviews) {
-            if (rv.Vote || rv.Score || rv.Notes) {
-              await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ action: "saveReview", ...rv })
-              });
-            }
+          // Only push current active reviewer's newly changed review if any (at most 1 fast request)
+          const myReviews = state.reviews.filter(r => r.Reviewer === state.activeReviewer && r._dirty);
+          for (const rv of myReviews) {
+            rv._dirty = false;
+            fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "saveReview", ...rv })
+            }).catch(() => {});
           }
         }
         const res = await fetch(url);
