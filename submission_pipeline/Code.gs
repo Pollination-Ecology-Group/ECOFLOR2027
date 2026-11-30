@@ -498,9 +498,7 @@ const INDIVIDUAL_REVIEWS_HEADERS = [
 ];
 
 function getSpreadsheet_() {
-  const props = PropertiesService.getScriptProperties();
-  const id = props.getProperty('SHEET_ID') || '1Bteqfwar_brI1vX9S5TOdTiFa-sOn9uMuxG4dkG8Bco';
-  return SpreadsheetApp.openById(id);
+  return SpreadsheetApp.openById('1Bteqfwar_brI1vX9S5TOdTiFa-sOn9uMuxG4dkG8Bco');
 }
 
 function ensureReviewsSheet_(ss) {
