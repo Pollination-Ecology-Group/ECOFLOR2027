@@ -903,7 +903,8 @@
         </div>
         <span id="syncBadge" class="sync-status" style="background:rgba(30,130,76,0.85); font-weight:700;">⏳ Loading app...</span>
         <button type="button" class="btn btn-outline" id="copyShareLinkBtn" style="color:#fff; border-color:rgba(255,255,255,0.45);">📋 Copy Shareable Link</button>
-        <button type="button" class="btn btn-amber" id="openSyncDialogBtn">🔗 Google Sheet Sync & Export</button>
+        <button type="button" class="btn btn-amber" id="quickPushNowBtn">☁️ Sync My Reviews to Sheet Now</button>
+        <button type="button" class="btn btn-outline" id="openSyncDialogBtn" style="color:#fff; border-color:rgba(255,255,255,0.45);">⚙️ Export / Settings</button>
       </div>
     </div>
   </header>
@@ -1350,8 +1351,46 @@
     }
 
 
+
+    // Ensures that if a reviewer evaluated an abstract using the Right Box (Individual Vote / Score / Notes),
+    // it also populates Final_format, Session_ID, Status='Accepted', and Review_notes so it syncs via bulkSaveDecisions and shows on the Dashboard!
+    function syncIndividualReviewsIntoSubmissions() {
+      state.reviews.forEach(rv => {
+        if (!rv.Submission_ID) return;
+        if (!rv.Vote && !rv.Score && !rv.Notes) return;
+        const sub = state.submissions.find(x => x.Submission_ID === rv.Submission_ID);
+        if (!sub) return;
+        if (rv.Vote && (rv.Vote === "Oral" || rv.Vote === "Rising Star" || rv.Vote === "Poster")) {
+          if (!sub.Final_format) {
+            sub.Final_format = rv.Vote;
+          }
+          if (!sub.Status || sub.Status === "Pending") {
+            sub.Status = "Accepted";
+          }
+          if (!sub.Session_ID) {
+            sub.Session_ID = (sub.Final_format === "Poster") ? "8" : (sub.Suggested_Session_ID || "1");
+          }
+          if (!sub.Order && (sub.Final_format === "Oral" || sub.Final_format === "Rising Star")) {
+            sub.Order = getNextOrderInSession(sub.Session_ID, sub.Final_format === "Rising Star");
+          }
+        }
+        // Fold score and notes into Review_notes if not already present
+        const tagParts = [];
+        if (rv.Score) tagParts.push(`${rv.Score}★`);
+        if (rv.Vote) tagParts.push(`Vote:${rv.Vote}`);
+        if (rv.Notes) tagParts.push(rv.Notes);
+        if (tagParts.length > 0) {
+          const summaryTag = `[${(rv.Reviewer || "").split(" ")[0]}: ${tagParts.join(" | ")}]`;
+          if (!String(sub.Review_notes || "").includes(summaryTag) && !String(sub.Review_notes || "").includes(rv.Notes || "___NONE___")) {
+            sub.Review_notes = sub.Review_notes ? `${sub.Review_notes} ${summaryTag}` : summaryTag;
+          }
+        }
+      });
+    }
+
     let syncTimeout = null;
     async function autoCloudSync(pushLocalFirst = true) {
+      syncIndividualReviewsIntoSubmissions();
       const url = (state.gasUrl || DEFAULT_GAS_URL || "").trim();
       if (!url) return;
       try {
@@ -1374,16 +1413,16 @@
               body: JSON.stringify({ action: "bulkSaveDecisions", items: decidedItems })
             });
           }
-          // Only push current active reviewer's newly changed review if any (at most 1 fast request)
-          const myReviews = state.reviews.filter(r => r.Reviewer === state.activeReviewer && r._dirty);
-          for (const rv of myReviews) {
-            rv._dirty = false;
+          // Push any individual reviews from this browser's localStorage that haven't been synced yet
+          const localReviewsToPush = state.reviews.filter(r => (r.Vote || r.Score || r.Notes) && !r._synced);
+          localReviewsToPush.forEach(rv => {
+            rv._synced = true;
             fetch(url, {
               method: "POST",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify({ action: "saveReview", ...rv })
             }).catch(() => {});
-          }
+          });
         }
         const res = await fetch(url);
         const data = await res.json();
@@ -2475,8 +2514,10 @@
           state.reviews.push(rev);
         }
         rev[el.dataset.revField] = el.value;
+        rev._synced = false;
+        syncIndividualReviewsIntoSubmissions();
         saveState();
-        renderAbstractCards();
+        renderAll();
       }
     });
 
@@ -2949,6 +2990,20 @@
       });
     }
 
+
+    document.getElementById("quickPushNowBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("quickPushNowBtn");
+      const badge = document.getElementById("syncBadge");
+      btn.textContent = "⏳ Syncing to Google Sheet...";
+      if (badge) badge.textContent = "⏳ Syncing...";
+      await autoCloudSync(true);
+      const myCount = state.submissions.filter(s => s.Assigned_Batch === state.activeReviewer && s.Final_format).length;
+      btn.textContent = `✅ Synced (${myCount} decisions)!`;
+      if (badge) badge.textContent = `☁️ Synced ${myCount} decisions to Google Sheet`;
+      setTimeout(() => { btn.textContent = "☁️ Sync My Reviews to Sheet Now"; }, 4000);
+    });
+
+    syncIndividualReviewsIntoSubmissions();
     renderAll();
     autoCloudSync(true);
   </script>
