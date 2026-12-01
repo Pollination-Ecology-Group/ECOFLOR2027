@@ -186,13 +186,13 @@ All ECOFLOR 2027 participants — whether presenting an oral talk or a poster �
 #### Thursday 4 February {.programme-title}
 
 -   08:30–09:00 📝 **Registration & poster mounting**
--   09:00–10:15 🗣 [**Oral presentations – Session Slot 1**](#oral-presentations)
+-   09:00–10:15 🗣 [**Session 1: Floral Evolution, Traits & Signals I**](#oral-presentations)
 -   10:15–10:45 ☕ **Morning coffee break & [**Poster Session**](#poster-presentations)** *(30 min)*
--   10:45–12:15 🗣 [**Oral presentations – Session Slot 2**](#oral-presentations)
--   12:15–14:00 🍲 [**Lunch break**](#where-to-eat-and-drink)
--   14:00–15:30 🗣 [**Oral presentations – Session Slot 3**](#oral-presentations)
--   15:30–16:30 ☕ **Afternoon coffee break & [**Poster Session**](#poster-presentations)** *(60 min)*
--   16:30–18:00 🗣 [**Oral presentations – Session Slot 4**](#oral-presentations)
+-   10:45–12:35 🗣 [**Session 2: Breeding Systems & Reproductive Success**](#oral-presentations)
+-   12:35–14:05 🍲 [**Lunch break**](#where-to-eat-and-drink) *(1h 30m)*
+-   14:05–15:35 🗣 [**Session 3: Floral Evolution, Signals & Plasticity II**](#oral-presentations)
+-   15:35–16:30 ☕ **Afternoon coffee break & [**Poster Session**](#poster-presentations)** *(55 min)*
+-   16:30–18:00 🗣 [**Session 4: Urban Pollination & Greenspaces**](#oral-presentations)
 -   18:00–19:00 🎤 [**Evening plenary talk**](#speakers) ([**Dr Katherine Baldock**](#katherine_baldock))
 -   20:00 🍻 **Conference dinner** *(venue to be announced)*
 :::
@@ -200,14 +200,15 @@ All ECOFLOR 2027 participants — whether presenting an oral talk or a poster �
 ::: programme-day
 #### Friday 5 February {.programme-title}
 
--   09:00–10:15 🗣 [**Oral presentations – Session Slot 5**](#oral-presentations)
+-   09:00–10:15 🗣 [**Session 5: Pollinator Behaviour, Foraging & Pollen Transfer**](#oral-presentations)
 -   10:15–10:45 ☕ **Morning coffee break & [**Poster Session**](#poster-presentations)** *(30 min)*
--   10:45–12:15 🗣 [**Oral presentations – Session Slot 6**](#oral-presentations)
--   12:15–14:00 🍲 [**Lunch break**](#where-to-eat-and-drink)
--   14:00–15:30 🗣 [**Oral presentations – Session Slot 7**](#oral-presentations)
+-   10:45–12:30 🗣 [**Session 6: Communities, Networks, Conservation & Global Change**](#oral-presentations)
+-   12:30–14:00 🍲 [**Lunch break**](#where-to-eat-and-drink) *(1h 30m)*
+-   14:00–15:30 🗣 [**Session 7: Agricultural, Horticultural & Applied Pollination**](#oral-presentations)
 -   15:30–16:30 ☕ **Afternoon coffee break & [**Poster Session**](#poster-presentations)** *(60 min)*
--   16:30–18:00 🗣 [**Oral presentations – Session Slot 8 / ECOFLOR General Assembly**](#oral-presentations)
--   18:00–19:00 🏆 **Awards & closing ceremony**
+-   16:30–18:00 🗣 [**Session 8: Multi-trophic Interactions & Emerging Methods**](#oral-presentations)
+-   18:00–18:40 🗳️ **ECOFLOR Working Group General Assembly** *(40 min)*
+-   18:40–19:05 🏆 **Awards & closing ceremony**
 :::
 
 ::: programme-day

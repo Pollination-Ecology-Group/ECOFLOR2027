@@ -6,12 +6,12 @@ project:
     - "!archive/"
     - "!Ecoflor_2026_Book_of_abstracts.qmd"
     - "!Ecoflor_2027_Book_of_abstracts.qmd"
-    - "!Ecoflor_2027_programme.qmd"
   resources:
     - "images/bluesky.svg"
     - "images/logos/jpe.png"
     - "documents"
     - "review.html"
+    - "Ecoflor_2027_programme.pdf"
   post-render:
     - cp googleb16326ba55692535.html docs/googleb16326ba55692535.html
   

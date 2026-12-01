@@ -1,23 +1,105 @@
 ---
-title: "ECOFLOR 2027: Programme"
+title: "ECOFLOR 2027: Conference Programme"
+title-block-banner: false
+search: false
 format:
   html:
     toc: true
+    toc-depth: 2
+    toc-title: "Programme Sections"
+    page-layout: full
     theme: [cosmo, custom_theme.scss]
   pdf:
     toc: false
     number-sections: false
     colorlinks: true
     pdf-engine: xelatex
-    geometry: margin=2cm
+    papersize: a4
+    geometry:
+      - top=1.6cm
+      - bottom=1.8cm
+      - left=1.4cm
+      - right=1.4cm
     urlcolor: "ecoteal"
+    linkcolor: "ecoteal"
     include-in-header:
       text: |
-        \usepackage{sectsty}
+        \usepackage{fontspec}
+        \setmainfont{Inter}[
+          Path = fonts/,
+          Extension = .ttf,
+          UprightFont = *-Regular,
+          BoldFont = *-Bold,
+          ItalicFont = *-Italic,
+          BoldItalicFont = *-BoldItalic
+        ]
+        \setsansfont{Inter}[
+          Path = fonts/,
+          Extension = .ttf,
+          UprightFont = *-Regular,
+          BoldFont = *-Bold,
+          ItalicFont = *-Italic,
+          BoldItalicFont = *-BoldItalic
+        ]
+        \newfontfamily\headingfont{Outfit}[
+          Path = fonts/,
+          Extension = .ttf,
+          UprightFont = *-Regular,
+          BoldFont = *-Bold
+        ]
         \usepackage{xcolor}
+        \usepackage{colortbl}
+        \usepackage{array}
+        \usepackage{longtable}
+        \usepackage{tabularx}
+        \usepackage{graphicx}
+        \usepackage{tikz}
+        \usepackage{fancyhdr}
+        \usepackage{lastpage}
         \definecolor{ecoteal}{HTML}{2A8A8A}
-        \sectionfont{\color{ecoteal}\sffamily}
-        \subsectionfont{\color{ecoteal}\sffamily}
+        \definecolor{ecotealmid}{HTML}{3BBFBF}
+        \definecolor{ecoteallight}{HTML}{D6F4F4}
+        \definecolor{ecotealxlight}{HTML}{EBF9F9}
+        \definecolor{ecopurple}{HTML}{7B4FB0}
+        \definecolor{ecopurpledark}{HTML}{5A3580}
+        \definecolor{ecopurplelight}{HTML}{EADCF8}
+        \definecolor{ecoamber}{HTML}{E8A830}
+        \definecolor{ecoamberdark}{HTML}{8A5A00}
+        \definecolor{ecoamberlight}{HTML}{FBF0D0}
+        \definecolor{ecodark}{HTML}{1A2B2B}
+        \definecolor{ecomuted}{HTML}{5A6E6E}
+        \definecolor{ecoborder}{HTML}{9ECACA}
+        \arrayrulecolor{ecoborder}
+        \setlength{\arrayrulewidth}{0.5pt}
+        \setlength{\parindent}{0pt}
+        \setlength{\LTpre}{4pt}
+        \setlength{\LTpost}{6pt}
+        \pagestyle{fancy}
+        \fancyhf{}
+        \renewcommand{\headrulewidth}{0pt}
+        \fancyfoot[L]{\footnotesize\color{ecomuted}ECOFLOR 2027 -- Praha $\cdot$ 3--6 February 2027 $\cdot$ Faculty of Science, Charles University (Viničná 7)}
+        \fancyfoot[R]{\footnotesize\color{ecoteal}\textbf{Page \thepage\ of \pageref*{LastPage}}}
+        \let\maketitle\relax
+        \newcommand{\pillbanner}[2]{%
+          \begin{center}%
+          \begin{tikzpicture}%
+            \node[fill=#1, rounded corners=12pt, inner xsep=22pt, inner ysep=7pt, text=white] {%
+              {\headingfont\Large\bfseries #2}%
+            };%
+          \end{tikzpicture}%
+          \end{center}%
+        }
+        \newcommand{\overviewheader}{%
+          \noindent
+          \begin{minipage}[c]{2.6cm}%
+            \includegraphics[width=2.6cm]{images/logos/logo2027.png}%
+          \end{minipage}\hspace{0.45cm}%
+          \begin{minipage}[c]{14.9cm}%
+            {\headingfont\LARGE\bfseries\color{ecoteal}ECOFLOR 2027 -- PRAHA}\par\vspace{2pt}%
+            {\headingfont\normalsize\bfseries\color{ecodark}24th Annual Meeting of the Floral Ecology \& Evolution Working Group}\par\vspace{2pt}%
+            {\footnotesize\color{ecomuted}\textbf{3--6 February 2027} $\cdot$ Faculty of Science, Charles University $\cdot$ Viničná 7, Praha 2 $\cdot$ \textbf{Velká zoologická posluchárna} (2nd floor)}%
+          \end{minipage}\par
+        }
 execute:
   echo: false
   warning: false
@@ -28,105 +110,599 @@ execute:
 #| include: false
 source("R/ecoflor_submissions.R")
 
-sessions <- tryCatch(read_sessions(), error = function(e) tibble())
-contributions <- tryCatch({
-  subs <- read_tab("Submissions") %>%
-    mutate(across(everything(), ~ str_trim(replace_na(.x, ""))))
-  subs %>%
-    filter(Status == "Accepted", Final_format %in% c(TALK_FORMATS, "Poster")) %>%
-    mutate(
-      Session_ID = suppressWarnings(as.numeric(Session_ID)),
-      Order = suppressWarnings(as.numeric(Order)),
-      Presenter = str_squish(paste(First_name, Last_name)),
-      Student = Career_stage %in% c("Bachelor or Master student", "PhD student")
-    ) %>%
-    left_join(sessions, by = "Session_ID", suffix = c("", "_session")) %>%
-    arrange(Session_ID, Order)
-}, error = function(e) tibble())
+sessions <- read_sessions()
+contributions <- read_contributions()
 
-orals <- if (nrow(contributions)) {
-  contributions %>% filter(Final_format %in% TALK_FORMATS) %>% add_talk_times()
-} else {
-  tibble()
+orals <- contributions %>%
+  filter(Final_format %in% TALK_FORMATS) %>%
+  add_talk_times()
+
+posters <- contributions %>%
+  filter(Final_format == "Poster") %>%
+  arrange(Order, Submission_ID) %>%
+  mutate(
+    Poster_no = sprintf("P%02d", row_number())
+  )
+
+html_esc <- function(x) {
+  x <- ifelse(is.na(x), "", as.character(x))
+  x <- str_replace_all(x, "&", "&amp;")
+  x <- str_replace_all(x, "<", "&lt;")
+  x <- str_replace_all(x, ">", "&gt;")
+  x <- str_replace_all(x, "\"", "&quot;")
+  x
 }
 
-posters <- if (nrow(contributions)) {
-  contributions %>% filter(Final_format == "Poster") %>% mutate(Poster_no = row_number())
-} else {
-  tibble()
+html_sci <- function(x) {
+  x <- ifelse(is.na(x), "", as.character(x))
+  x <- str_replace_all(x, "([[:alnum:]])_([^_]+)_", "\\1 _\\2_")
+  x <- str_replace_all(x, "_([^_]+)_([[:alnum:]])", "_\\1_ \\2")
+  escaped <- html_esc(x)
+  str_replace_all(escaped, "_([^_]+)_", "<em>\\1</em>")
 }
 
-render_session_slot <- function(day_name, start_time, fallback_label) {
-  s <- sessions %>% filter(Day == day_name, Start_time == start_time, Type != "Poster")
-  if (nrow(s) == 0) {
-    cat(sprintf("| **%s** | 🗣 **%s** *(session to be assigned)* |\n", start_time, fallback_label))
-    return(invisible(NULL))
+tex_esc <- function(x, italics = TRUE) {
+  x <- ifelse(is.na(x), "", as.character(x))
+  if (italics) {
+    x <- str_replace_all(x, "([[:alnum:]])_([^_]+)_", "\\1 _\\2_")
+    x <- str_replace_all(x, "_([^_]+)_([[:alnum:]])", "_\\1_ \\2")
+    x <- str_replace_all(x, "_([^_]+)_", "@@ITSTART@@\\1@@ITEND@@")
   }
-  s <- s[1, ]
-  chair_txt <- if (!is.na(s$Chair) && s$Chair != "") paste0(" *(Chair: ", s$Chair, ")*") else ""
-  cat(sprintf("| **%s** | 🗣 **Session %s: %s**%s |\n", start_time, s$Session_ID, s$Session_Name, chair_txt))
+  x <- str_replace_all(x, fixed("\\"), "\\textbackslash{}")
+  x <- str_replace_all(x, fixed("{"), "\\{")
+  x <- str_replace_all(x, fixed("}"), "\\}")
+  x <- str_replace_all(x, fixed("&"), "\\&")
+  x <- str_replace_all(x, fixed("%"), "\\%")
+  x <- str_replace_all(x, fixed("$"), "\\$")
+  x <- str_replace_all(x, fixed("#"), "\\#")
+  x <- str_replace_all(x, fixed("_"), "\\_")
+  x <- str_replace_all(x, fixed("^"), "\\textasciicircum{}")
+  x <- str_replace_all(x, fixed("~"), "\\textasciitilde{}")
+  if (italics) {
+    x <- str_replace_all(x, fixed("@@ITSTART@@"), "\\textit{")
+    x <- str_replace_all(x, fixed("@@ITEND@@"), "}")
+  }
+  x
 }
+
+session_theme <- function(sid) {
+  themes <- c("teal", "purple", "amber", "teal", "purple", "amber", "teal", "purple")
+  themes[((as.integer(sid) - 1) %% length(themes)) + 1]
+}
+
+session_tex_bg <- function(sid) {
+  bgs <- c("ecoteallight", "ecopurplelight", "ecoamberlight", "ecoteallight", "ecopurplelight", "ecoamberlight", "ecoteallight", "ecopurplelight")
+  bgs[((as.integer(sid) - 1) %% length(bgs)) + 1]
+}
+
+session_tex_fg <- function(sid) {
+  fgs <- c("ecoteal", "ecopurpledark", "ecoamberdark", "ecoteal", "ecopurpledark", "ecoamberdark", "ecoteal", "ecopurpledark")
+  fgs[((as.integer(sid) - 1) %% length(fgs)) + 1]
+}
+
+session_window <- c(
+  "1" = "09:00–10:15",
+  "2" = "10:45–12:35",
+  "3" = "14:05–15:35",
+  "4" = "16:30–18:00",
+  "5" = "09:00–10:15",
+  "6" = "10:45–12:30",
+  "7" = "14:00–15:30",
+  "8" = "16:30–18:00"
+)
 ```
 
-**3–6 February 2027 · Faculty of Science, Charles University · Viničná 7, Prague (Velká zoologická posluchárna, 2nd floor)**
+```{r}
+#| label: html-programme
+#| results: asis
+#| eval: !expr knitr::is_html_output()
 
-::: {.callout-note}
-**Interactive Programme & Session Builder:** Scientific committee members can evaluate abstracts, assign Oral / Rising Star / Poster formats, and reorder the thematic sessions into any of the time slots below using the [**Scientific Committee Review & Programme Builder App**](review.html).
-:::
+cat("```{=html}\n")
+cat('
+<style>
+  #title-block-header { display: none; }
+</style>
 
----
+<div class="prog-hero">
+  <img src="images/logos/logo2027.png" alt="ECOFLOR 2027 Praha logo" style="max-width: 310px; width: 100%; height: auto; margin-bottom: 0.75rem;" />
+  <div><span class="prog-hero-eyebrow">24th Annual Meeting · Floral Ecology &amp; Evolution Working Group</span></div>
+  <h1 class="prog-hero-title">ECOFLOR 2027 · Conference Programme</h1>
+  <p class="prog-hero-sub">
+    <strong>3–6 February 2027</strong> · Faculty of Science, Charles University · <strong>Viničná 7, Praha 2</strong><br>
+    All plenary and oral sessions take place in <strong>Velká zoologická posluchárna</strong> (Great Zoological Lecture Hall, 2nd floor).
+  </p>
 
-## Wednesday 3 February 2027
+  <div class="prog-stats-row">
+    <span class="prog-stat-pill">🎤 <strong>2</strong> Plenary Talks</span>
+    <span class="prog-stat-pill">🗣️ <strong>8</strong> Thematic Oral Sessions</span>
+    <span class="prog-stat-pill">🌟 <strong>', nrow(orals), '</strong> Talks (', sum(orals$Final_format == "Oral"), ' Oral · ', sum(orals$Final_format == "Rising Star"), ' Rising Stars)</span>
+    <span class="prog-stat-pill">🖼️ <strong>', nrow(posters), '</strong> Posters (All Presented Together)</span>
+    <span class="prog-stat-pill">🔬 <strong>2</strong> Workshops &amp; <strong>2</strong> Excursions</span>
+  </div>
 
-| Time | Event |
-|:-----|:------|
-| **09:30–10:00** | 📝 **Morning Registration** *(for workshop participants)* |
-| **10:00–13:00** | 🔬 **Parallel Workshops** |
-| | • **Workshop 1:** *Pollinators for Non-Entomologists* (Leader: Tadeáš Ryšan, max. 25 participants) |
-| | • **Workshop 2:** *Basic Introduction to YOLO and Visual Analytical Tools* (Leader: Jakub Štenc, max. 15 participants) |
-| **13:00–14:00** | 🍲 **Lunch Break** & 📝 **Main Conference Registration** |
-| **14:00–16:30** | 💼 **Networking Session:** Mentoring and collaboration matching *(+ Registration & Poster mounting)* |
-| **16:30–17:00** | 🎉 **Opening Ceremony & Welcome Address** |
-| **17:00–18:00** | 🎤 **Opening Plenary Talk:** **doc. Robert Tropek** — *Geographic patterns in plant–pollinator interactions: from mountain slopes to the globe* |
-| **18:00–20:30** | 🍻 **Welcome Meet & Greet** |
+  <div class="prog-actions-row">
+    <a href="Ecoflor_2027_programme.pdf" target="_blank" class="btn-prog-pdf"><i class="bi bi-file-earmark-pdf-fill"></i> Download Printable PDF Programme</a>
+    <a href="#at-a-glance" class="btn-prog-jump">🗓️ At a Glance</a>
+    <a href="#wednesday" class="btn-prog-jump">Wed 3 Feb</a>
+    <a href="#thursday" class="btn-prog-jump">Thu 4 Feb</a>
+    <a href="#friday" class="btn-prog-jump">Fri 5 Feb</a>
+    <a href="#posters" class="btn-prog-jump">Posters (P01–P', sprintf("%02d", nrow(posters)), ')</a>
+    <a href="#saturday" class="btn-prog-jump">Sat 6 Feb</a>
+  </div>
+</div>
 
----
+<div class="prog-search-bar" role="search" aria-label="Filter conference presentations">
+  <input type="search" id="progSearchInput" placeholder="🔍 Search speaker, title, species, country, or keyword (e.g. Opedal, Bombus, urban, P05)..." aria-label="Search presentations" />
+  <div class="prog-filter-chips">
+    <button type="button" class="prog-chip active" data-prog-filter="all">All (', nrow(orals) + nrow(posters), ')</button>
+    <button type="button" class="prog-chip" data-prog-filter="rising">🌟 Rising Stars (', sum(orals$Final_format == "Rising Star"), ')</button>
+    <button type="button" class="prog-chip" data-prog-filter="student">🎓 Student Talks &amp; Posters</button>
+  </div>
+</div>
+', sep = "")
 
-## Thursday 4 February 2027
+# ── AT A GLANCE 4-DAY GRID ──
+s_name <- setNames(sessions$Session_Name, as.character(sessions$Session_ID))
 
-| Time | Event |
-|:-----|:------|
-| **08:30–09:00** | 📝 **Registration & Poster Mounting** |
-| **09:00–10:15** | 🗣 **Oral Presentations — Slot 1** *(~6 talks × 12 min)* |
-| **10:15–10:45** | ☕ **Morning Coffee Break + Poster Session** *(30 min — all posters presented together)* |
-| **10:45–12:15** | 🗣 **Oral Presentations — Slot 2** *(~7 talks × 12 min)* |
-| **12:15–14:00** | 🍲 **Lunch Break** |
-| **14:00–15:30** | 🗣 **Oral Presentations — Slot 3** *(~7 talks × 12 min)* |
-| **15:30–16:30** | ☕ **Afternoon Coffee Break + Poster Session** *(60 min — all posters presented together)* |
-| **16:30–18:00** | 🗣 **Oral Presentations — Slot 4** *(~7 talks × 12 min)* |
-| **18:00–19:00** | 🎤 **Evening Plenary Talk:** **Dr Katherine Baldock** — *Managing urban greenspaces for pollinators and people: a network approach* |
-| **20:00–late** | 🍻 **Conference Dinner** *(venue to be announced)* |
+cat('<h2 id="at-a-glance" style="margin-top: 1.5rem;">Programme at a Glance</h2>\n')
+cat('<div class="programme-days">\n')
 
----
+cat('
+<div class="programme-day">
+  <h4>Wednesday 3 February</h4>
+  <ul>
+    <li><strong>09:30–10:00</strong> 📝 Morning registration <em>(workshops)</em></li>
+    <li><strong>10:00–13:00</strong> 🔬 <a href="#wednesday">Parallel Workshops 1 &amp; 2</a></li>
+    <li><strong>13:00–14:00</strong> 🍲 Lunch break &amp; Main registration</li>
+    <li><strong>14:00–16:30</strong> 💼 Networking &amp; Poster mounting</li>
+    <li><strong>16:30–17:00</strong> 🎉 Opening ceremony &amp; welcome</li>
+    <li><strong>17:00–18:00</strong> 🎤 <strong>Opening Plenary: doc. Robert Tropek</strong></li>
+    <li><strong>18:00–20:30</strong> 🍻 Welcome Meet &amp; Greet</li>
+  </ul>
+</div>
 
-## Friday 5 February 2027
+<div class="programme-day">
+  <h4>Thursday 4 February</h4>
+  <ul>
+    <li><strong>08:30–09:00</strong> 📝 Registration &amp; poster mounting</li>
+    <li><strong>09:00–10:15</strong> 🗣️ <a href="#session-1"><strong>S1:</strong> ', html_esc(s_name[["1"]]), '</a></li>
+    <li><strong>10:15–10:45</strong> ☕ Coffee break + <a href="#posters">Poster Session</a></li>
+    <li><strong>10:45–12:35</strong> 🗣️ <a href="#session-2"><strong>S2:</strong> ', html_esc(s_name[["2"]]), '</a></li>
+    <li><strong>12:35–14:05</strong> 🍲 Lunch break <em>(1h 30m)</em></li>
+    <li><strong>14:05–15:35</strong> 🗣️ <a href="#session-3"><strong>S3:</strong> ', html_esc(s_name[["3"]]), '</a></li>
+    <li><strong>15:35–16:30</strong> ☕ Coffee break + <a href="#posters">Poster Session</a></li>
+    <li><strong>16:30–18:00</strong> 🗣️ <a href="#session-4"><strong>S4:</strong> ', html_esc(s_name[["4"]]), '</a></li>
+    <li><strong>18:00–19:00</strong> 🎤 <strong>Evening Plenary: Dr Katherine Baldock</strong></li>
+    <li><strong>20:00–late</strong> 🍻 Conference Dinner</li>
+  </ul>
+</div>
 
-| Time | Event |
-|:-----|:------|
-| **09:00–10:15** | 🗣 **Oral Presentations — Slot 5** *(~6 talks × 12 min)* |
-| **10:15–10:45** | ☕ **Morning Coffee Break + Poster Session** *(30 min — all posters presented together)* |
-| **10:45–12:15** | 🗣 **Oral Presentations — Slot 6** *(~7 talks × 12 min)* |
-| **12:15–14:00** | 🍲 **Lunch Break** |
-| **14:00–15:30** | 🗣 **Oral Presentations — Slot 7** *(Rising Star opener + ~5–7 talks)* |
-| **15:30–16:30** | ☕ **Afternoon Coffee Break + Poster Session** *(60 min — all posters presented together)* |
-| **16:30–18:00** | 🗣 **Oral Presentations — Slot 8 / ECOFLOR Working Group Assembly** |
-| **18:00–19:00** | 🏆 **Best Student Oral & Poster Awards & Closing Ceremony** |
+<div class="programme-day">
+  <h4>Friday 5 February</h4>
+  <ul>
+    <li><strong>09:00–10:15</strong> 🗣️ <a href="#session-5"><strong>S5:</strong> ', html_esc(s_name[["5"]]), '</a></li>
+    <li><strong>10:15–10:45</strong> ☕ Coffee break + <a href="#posters">Poster Session</a></li>
+    <li><strong>10:45–12:30</strong> 🗣️ <a href="#session-6"><strong>S6:</strong> ', html_esc(s_name[["6"]]), '</a></li>
+    <li><strong>12:30–14:00</strong> 🍲 Lunch break <em>(1h 30m)</em></li>
+    <li><strong>14:00–15:30</strong> 🗣️ <a href="#session-7"><strong>S7:</strong> ', html_esc(s_name[["7"]]), '</a></li>
+    <li><strong>15:30–16:30</strong> ☕ Coffee break + <a href="#posters">Poster Session</a></li>
+    <li><strong>16:30–18:00</strong> 🗣️ <a href="#session-8"><strong>S8:</strong> ', html_esc(s_name[["8"]]), '</a></li>
+    <li><strong>18:00–18:40</strong> 🗳️ ECOFLOR Working Group General Assembly</li>
+    <li><strong>18:40–19:05</strong> 🏆 Best Student Awards &amp; Closing Ceremony</li>
+  </ul>
+</div>
 
----
+<div class="programme-day">
+  <h4>Saturday 6 February</h4>
+  <ul>
+    <li><strong>08:30–16:30</strong> 🦬 <a href="#saturday"><strong>Excursion 1:</strong> Milovice Nature Reserve</a> <em>(European Bison, Exmoor Ponies &amp; Tauros cattle)</em></li>
+    <li><strong>10:00–14:00</strong> 🏰 <a href="#saturday"><strong>Excursion 2:</strong> Historical Prague Guided Tour</a></li>
+  </ul>
+</div>
+</div>
+', sep = "")
 
-## Saturday 6 February 2027
+render_html_session <- function(sid) {
+  sec <- sessions %>% filter(Session_ID == sid)
+  talks <- orals %>% filter(Session_ID == sid)
+  thm <- session_theme(sid)
+  win <- session_window[[as.character(sid)]]
+  chair_str <- if (!is.na(sec$Chair[1]) && sec$Chair[1] != "") paste0(" · Chair: ", html_esc(sec$Chair[1])) else ""
 
-| Time | Event |
-|:-----|:------|
-| **08:30–16:30** | 🦬 **Excursion Option 1:** **Milovice Nature Reserve** — European Bison (*Bison bonasus*), Exmoor Ponies, and Tauros cattle in a rewilded Czech steppe *(capacity: 60 participants)* |
-| **10:00–14:00** | 🏰 **Excursion Option 2:** **Historical Prague Walking Tour** — guided tour through the historic centre of Prague |
+  cat(sprintf('
+<section class="prog-session-card theme-%s" id="session-%d">
+  <div class="prog-session-hdr">
+    <h3>Session %d: %s</h3>
+    <span class="prog-session-window">%s · %d talks%s</span>
+  </div>
+  <div class="prog-talk-list">
+', thm, sid, sid, html_esc(sec$Session_Name[1]), win, nrow(talks), chair_str))
+
+  for (i in seq_len(nrow(talks))) {
+    t <- talks[i, ]
+    is_rs <- t$Final_format == "Rising Star"
+    is_stu <- isTRUE(t$Student)
+    rs_cls <- if (is_rs) " is-rising-star" else ""
+    rs_badge <- if (is_rs) '<span class="prog-badge-rs">🌟 Rising Star · 20m</span>' else ""
+    stu_badge <- if (is_stu) '<span class="prog-badge-student" title="Student presentation">🎓</span>' else ""
+    kws <- paste(c(t$Keyword_1, t$Keyword_2, t$Keyword_3), collapse = " ")
+    hay <- tolower(paste(t$Submission_ID, t$Presenter, t$Title, t$Country, t$Affiliation, kws))
+
+    cat(sprintf('
+    <div class="prog-talk-row%s" data-searchable="%s" data-rs="%s" data-student="%s">
+      <div class="prog-talk-time">%s</div>
+      <div class="prog-talk-speaker">%s%s<span class="prog-speaker-sub">%s</span></div>
+      <div class="prog-talk-title">%s%s</div>
+    </div>
+', rs_cls, html_esc(hay), ifelse(is_rs, "1", "0"), ifelse(is_stu, "1", "0"),
+   html_esc(t$Time_range), html_esc(t$Presenter), stu_badge, html_esc(t$Country),
+   rs_badge, html_sci(t$Title)))
+  }
+
+  cat('  </div>\n</section>\n')
+}
+
+strip_html <- function(time, body, cls = "is-break") {
+  cat(sprintf('<div class="prog-event-strip %s"><div class="prog-strip-time">%s</div><div class="prog-strip-body">%s</div></div>\n',
+              cls, html_esc(time), body))
+}
+
+# ── WEDNESDAY ──
+cat('<div class="prog-day-banner" id="wednesday"><h2>Wednesday 3 February 2027</h2><span class="prog-day-meta">Workshops · Networking · Opening Plenary</span></div>\n')
+strip_html("09:30–10:00", "📝 <strong>Morning Registration</strong> <em>(for workshop participants)</em>")
+strip_html("10:00–13:00", "🔬 <strong>Parallel Workshops:</strong><br>• <strong>Workshop 1:</strong> <em>Pollinators for Non-Entomologists</em> (Leader: Tadeáš Ryšan, max. 25 participants)<br>• <strong>Workshop 2:</strong> <em>Basic Introduction to YOLO and Visual Analytical Tools</em> (Leader: Jakub Štenc, max. 15 participants)")
+strip_html("13:00–14:00", "🍲 <strong>Lunch Break</strong> &amp; 📝 <strong>Main Conference Registration</strong>")
+strip_html("14:00–16:30", "💼 <strong>Networking Session:</strong> Mentoring and collaboration matching <em>(+ Registration &amp; Poster mounting)</em>")
+strip_html("16:30–17:00", "🎉 <strong>Opening Ceremony &amp; Welcome Address</strong> <em>(Velká zoologická posluchárna)</em>", "is-ceremony")
+strip_html("17:00–18:00", "🎤 <strong>Opening Plenary Talk — doc. Robert Tropek:</strong> <em>Geographic patterns in plant–pollinator interactions: from mountain slopes to the globe</em>", "is-plenary")
+strip_html("18:00–20:30", "🍻 <strong>Welcome Meet &amp; Greet</strong>", "is-ceremony")
+
+# ── THURSDAY ──
+cat('<div class="prog-day-banner" id="thursday"><h2>Thursday 4 February 2027</h2><span class="prog-day-meta">Sessions 1–4 · Poster Sessions · Evening Plenary &amp; Conference Dinner</span></div>\n')
+strip_html("08:30–09:00", "📝 <strong>Registration &amp; Poster Mounting</strong>")
+render_html_session(1)
+strip_html("10:15–10:45", "☕ <strong>Morning Coffee Break + <a href=\"#posters\">Poster Session</a></strong> <em>(30 min — all 30 posters displayed together)</em>", "is-poster-break")
+render_html_session(2)
+strip_html("12:35–14:05", "🍲 <strong>Lunch Break</strong> <em>(1h 30m — <a href=\"index.html#where-to-eat-and-drink\">nearby lunch venues around Viničná &amp; Albertov</a>)</em>")
+render_html_session(3)
+strip_html("15:35–16:30", "☕ <strong>Afternoon Coffee Break + <a href=\"#posters\">Poster Session</a></strong> <em>(55 min — dedicated poster viewing &amp; discussion)</em>", "is-poster-break")
+render_html_session(4)
+strip_html("18:00–19:00", "🎤 <strong>Evening Plenary Talk — Dr Katherine Baldock:</strong> <em>Managing urban greenspaces for pollinators and people: a network approach</em>", "is-plenary")
+strip_html("20:00–late", "🍻 <strong>Conference Dinner</strong> <em>(101 registered participants)</em>", "is-ceremony")
+
+# ── FRIDAY ──
+cat('<div class="prog-day-banner" id="friday"><h2>Friday 5 February 2027</h2><span class="prog-day-meta">Sessions 5–8 · Poster Sessions · General Assembly &amp; Awards</span></div>\n')
+render_html_session(5)
+strip_html("10:15–10:45", "☕ <strong>Morning Coffee Break + <a href=\"#posters\">Poster Session</a></strong> <em>(30 min — all 30 posters displayed together)</em>", "is-poster-break")
+render_html_session(6)
+strip_html("12:30–14:00", "🍲 <strong>Lunch Break</strong> <em>(1h 30m)</em>")
+render_html_session(7)
+strip_html("15:30–16:30", "☕ <strong>Afternoon Coffee Break + <a href=\"#posters\">Poster Session</a></strong> <em>(60 min — dedicated poster viewing &amp; discussion)</em>", "is-poster-break")
+render_html_session(8)
+strip_html("18:00–18:40", "🗳️ <strong>ECOFLOR Working Group General Assembly</strong> <em>(40 min)</em>", "is-ceremony")
+strip_html("18:40–19:05", "🏆 <strong>Best Student Oral &amp; Poster Awards &amp; Closing Ceremony</strong>", "is-ceremony")
+
+# ── POSTERS ──
+cat('<div class="prog-day-banner" id="posters"><h2>Poster Presentation Programme (P01–P', sprintf("%02d", nrow(posters)), ')</h2><span class="prog-day-meta">Displayed Wed–Fri · Dedicated Sessions Thu &amp; Fri Morning &amp; Afternoon</span></div>\n', sep = "")
+cat('<p style="margin: 0.5rem 0 0.9rem 0; color: #526666;">All <strong>', nrow(posters), ' posters</strong> (A0 vertical / portrait format) remain mounted throughout the conference and are presented together during the Thursday and Friday morning (<strong>10:15–10:45</strong>) and afternoon (<strong>15:35–16:30</strong> Thu / <strong>15:30–16:30</strong> Fri) coffee &amp; poster sessions.</p>\n', sep = "")
+
+cat('
+<div tabindex="0" role="region" aria-labelledby="poster-table-caption" class="prog-table-wrapper">
+  <table class="prog-poster-table">
+    <caption id="poster-table-caption">ECOFLOR 2027 Accepted Poster Presentations (P01–P', sprintf("%02d", nrow(posters)), ')</caption>
+    <thead>
+      <tr>
+        <th>Board</th>
+        <th>Presenter</th>
+        <th>Poster Title</th>
+        <th>Primary Topic</th>
+      </tr>
+    </thead>
+    <tbody>
+', sep = "")
+
+for (i in seq_len(nrow(posters))) {
+  p <- posters[i, ]
+  is_stu <- isTRUE(p$Student)
+  stu_badge <- if (is_stu) '<span class="prog-badge-student" title="Student poster">🎓</span>' else ""
+  kws <- paste(c(p$Keyword_1, p$Keyword_2, p$Keyword_3), collapse = " ")
+  hay <- tolower(paste(p$Poster_no, p$Submission_ID, p$Presenter, p$Title, p$Country, p$Affiliation, kws))
+  cat(sprintf('
+      <tr class="prog-poster-row" data-searchable="%s" data-rs="0" data-student="%s">
+        <th>%s</th>
+        <td><strong>%s</strong>%s<br><span style="font-size:0.78rem; color:#5E7272;">%s</span></td>
+        <td>%s</td>
+        <td style="font-size:0.82rem; color:#2A8A8A;">%s</td>
+      </tr>
+', html_esc(hay), ifelse(is_stu, "1", "0"), html_esc(p$Poster_no),
+   html_esc(p$Presenter), stu_badge, html_esc(p$Country),
+   html_sci(p$Title), html_esc(p$Keyword_1)))
+}
+
+cat('    </tbody>\n  </table>\n</div>\n')
+
+# ── SATURDAY ──
+cat('<div class="prog-day-banner" id="saturday"><h2>Saturday 6 February 2027</h2><span class="prog-day-meta">Conference Excursions</span></div>\n')
+strip_html("08:30–16:30", "🦬 <strong>Excursion Option 1 — Milovice Nature Reserve:</strong> European Bison (<em>Bison bonasus</em>), Exmoor Ponies, and Tauros cattle roaming freely in a rewilded Czech steppe landscape <em>(capacity: 60 participants)</em>.")
+strip_html("10:00–14:00", "🏰 <strong>Excursion Option 2 — Historical Prague Walking Tour:</strong> Guided walk through the architectural highlights, university grounds, and picturesque streets of Old &amp; New Town Prague.")
+
+cat('
+<script>
+(function() {
+  const input = document.getElementById("progSearchInput");
+  const chips = Array.from(document.querySelectorAll(".prog-chip"));
+  let activeFilter = "all";
+
+  function applyFilter() {
+    const q = (input ? input.value : "").trim().toLowerCase();
+    const rows = document.querySelectorAll(".prog-talk-row, .prog-poster-row");
+    rows.forEach(row => {
+      const hay = row.getAttribute("data-searchable") || "";
+      const matchText = !q || hay.includes(q);
+      const matchChip =
+        activeFilter === "all" ||
+        (activeFilter === "rising" && row.getAttribute("data-rs") === "1") ||
+        (activeFilter === "student" && row.getAttribute("data-student") === "1");
+      row.style.display = (matchText && matchChip) ? "" : "none";
+    });
+    document.querySelectorAll(".prog-session-card").forEach(card => {
+      const visibleTalks = card.querySelectorAll(".prog-talk-row:not([style*=\'display: none\'])");
+      card.style.display = (q || activeFilter !== "all") && visibleTalks.length === 0 ? "none" : "";
+    });
+  }
+
+  if (input) input.addEventListener("input", applyFilter);
+  chips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      chips.forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      activeFilter = chip.getAttribute("data-prog-filter") || "all";
+      applyFilter();
+    });
+  });
+})();
+</script>
+')
+cat("\n```\n")
+```
+
+```{r}
+#| label: pdf-programme
+#| results: asis
+#| eval: !expr knitr::is_latex_output()
+
+s_name <- setNames(sessions$Session_Name, as.character(sessions$Session_ID))
+
+# ── PAGE 1: PROGRAMME AT A GLANCE (ALL 4 DAYS ON ONE PAGE) ──
+cat('
+\\begingroup
+\\setlength{\\tabcolsep}{5pt}
+\\overviewheader
+\\vspace{-2pt}
+\\pillbanner{ecoteal}{PROGRAMME AT A GLANCE}
+\\vspace{-8pt}
+
+\\renewcommand{\\arraystretch}{1.18}\\footnotesize
+\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash\\bfseries}p{2.15cm}|X|}
+\\hline
+\\multicolumn{2}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{9.5pt}\\headingfont\\color{white}\\bfseries Wednesday 03.02.2027}\\\\[1pt]
+\\hline
+09:30--10:00 & \\textbf{Morning registration} \\textit{(for workshop participants)} \\\\
+\\hline
+10:00--13:00 & \\textbf{Workshop 1:} \\textit{Pollinators for Non-Entomologists} (Leader: Tadeáš Ryšan) \\newline \\textbf{Workshop 2:} \\textit{Basic Introduction to YOLO and Visual Analytical Tools} (Leader: Jakub Štenc) \\\\
+\\hline
+13:00--14:00 & \\textbf{Lunch break} \\& \\textbf{Main conference registration} \\\\
+\\hline
+14:00--16:30 & \\textbf{Networking session:} Mentoring \\& collaboration matching \\textit{(+ Registration \\& poster mounting)} \\\\
+\\hline
+16:30--17:00 & \\textbf{Opening ceremony \\& welcome address} \\\\
+\\hline
+\\rowcolor{ecoamberlight} 17:00--18:00 & \\textbf{Opening Plenary Talk -- doc.\\ Robert Tropek:} \\textit{Geographic patterns in plant--pollinator interactions: from mountain slopes to the globe} \\\\
+\\hline
+18:00--20:30 & \\textbf{Welcome Meet \\& Greet} \\\\
+\\hline
+\\end{tabularx}
+
+\\vspace{4pt}
+
+\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash\\bfseries}p{2.15cm}|X|}
+\\hline
+\\multicolumn{2}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{9.5pt}\\headingfont\\color{white}\\bfseries Thursday 04.02.2027}\\\\[1pt]
+\\hline
+08:30--09:00 & \\textbf{Registration \\& poster mounting} \\\\
+\\hline
+09:00--10:15 & \\textbf{Session 1:} ', tex_esc(s_name[["1"]]), ' \\\\
+\\hline
+\\rowcolor{ecotealxlight} 10:15--10:45 & \\textbf{Morning coffee break + Poster session} \\textit{(all posters presented together)} \\\\
+\\hline
+10:45--12:35 & \\textbf{Session 2:} ', tex_esc(s_name[["2"]]), ' \\\\
+\\hline
+12:35--14:05 & \\textbf{Lunch break} \\textit{(1h 30m)} \\\\
+\\hline
+14:05--15:35 & \\textbf{Session 3:} ', tex_esc(s_name[["3"]]), ' \\\\
+\\hline
+\\rowcolor{ecotealxlight} 15:35--16:30 & \\textbf{Afternoon coffee break + Poster session} \\textit{(55 min)} \\\\
+\\hline
+16:30--18:00 & \\textbf{Session 4:} ', tex_esc(s_name[["4"]]), ' \\\\
+\\hline
+\\rowcolor{ecoamberlight} 18:00--19:00 & \\textbf{Evening Plenary Talk -- Dr Katherine Baldock:} \\textit{Managing urban greenspaces for pollinators and people: a network approach} \\\\
+\\hline
+20:00--late & \\textbf{Conference Dinner} \\\\
+\\hline
+\\end{tabularx}
+
+\\vspace{4pt}
+
+\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash\\bfseries}p{2.15cm}|X|}
+\\hline
+\\multicolumn{2}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{9.5pt}\\headingfont\\color{white}\\bfseries Friday 05.02.2027}\\\\[1pt]
+\\hline
+09:00--10:15 & \\textbf{Session 5:} ', tex_esc(s_name[["5"]]), ' \\\\
+\\hline
+\\rowcolor{ecotealxlight} 10:15--10:45 & \\textbf{Morning coffee break + Poster session} \\textit{(all posters presented together)} \\\\
+\\hline
+10:45--12:30 & \\textbf{Session 6:} ', tex_esc(s_name[["6"]]), ' \\\\
+\\hline
+12:30--14:00 & \\textbf{Lunch break} \\textit{(1h 30m)} \\\\
+\\hline
+14:00--15:30 & \\textbf{Session 7:} ', tex_esc(s_name[["7"]]), ' \\\\
+\\hline
+\\rowcolor{ecotealxlight} 15:30--16:30 & \\textbf{Afternoon coffee break + Poster session} \\textit{(60 min)} \\\\
+\\hline
+16:30--18:00 & \\textbf{Session 8:} ', tex_esc(s_name[["8"]]), ' \\\\
+\\hline
+\\rowcolor{ecopurplelight} 18:00--18:40 & \\textbf{ECOFLOR Working Group General Assembly} \\textit{(40 min)} \\\\
+\\hline
+\\rowcolor{ecoamberlight} 18:40--19:05 & \\textbf{Best Student Oral \\& Poster Awards \\& Closing Ceremony} \\\\
+\\hline
+\\end{tabularx}
+
+\\vspace{4pt}
+
+\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash\\bfseries}p{2.15cm}|X|}
+\\hline
+\\multicolumn{2}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{9.5pt}\\headingfont\\color{white}\\bfseries Saturday 06.02.2027}\\\\[1pt]
+\\hline
+08:30--16:30 & \\textbf{Excursion Option 1:} Milovice Nature Reserve -- European Bison (\\textit{Bison bonasus}), Exmoor Ponies \\& Tauros cattle \\\\
+\\hline
+10:00--14:00 & \\textbf{Excursion Option 2:} Guided Walking Tour of Prague Historical Centre \\\\
+\\hline
+\\end{tabularx}
+\\endgroup
+\\newpage
+', sep = "")
+
+# Helper to emit session rows inside a day's longtable (exact width: 2.15 + 3.95 + 11.00 + 6*5pt = 18.16cm <= 18.20cm)
+emit_pdf_session_rows <- function(sid) {
+  sec <- sessions %>% filter(Session_ID == sid)
+  talks <- orals %>% filter(Session_ID == sid)
+  bg <- session_tex_bg(sid)
+  fg <- session_tex_fg(sid)
+  title_line <- sprintf("Session %d: %s", sid, tex_esc(sec$Session_Name[1], italics = FALSE))
+  if (!is.na(sec$Chair[1]) && sec$Chair[1] != "") {
+    title_line <- paste0(title_line, " (Chair: ", tex_esc(sec$Chair[1], italics = FALSE), ")")
+  }
+  cat(sprintf("\\multicolumn{3}{|c|}{\\cellcolor{%s}\\rule{0pt}{10.5pt}\\headingfont\\color{%s}\\bfseries %s}\\\\[1.5pt]\n\\hline\n",
+              bg, fg, title_line))
+
+  for (i in seq_len(nrow(talks))) {
+    t <- talks[i, ]
+    tr <- str_replace_all(t$Time_range, "–", "--")
+    is_rs <- t$Final_format == "Rising Star"
+    sp_cell <- paste0("\\textbf{", tex_esc(t$Presenter, italics = FALSE), "}")
+    if (is_rs) {
+      sp_cell <- paste0(sp_cell, " \\newline {\\scriptsize\\textcolor{ecopurpledark}{\\textbf{[Rising Star $\\cdot$ 20m]}}}")
+    }
+    row_prefix <- if (is_rs) "\\rowcolor{ecotealxlight} " else ""
+    cat(sprintf("%s\\textbf{%s} & %s & %s \\\\\n\\hline\n",
+                row_prefix, tr, sp_cell, tex_esc(t$Title, italics = TRUE)))
+  }
+}
+
+emit_pdf_break_row <- function(time_str, label_tex, bg = "ecotealxlight") {
+  # p{3.95cm + 11.00cm + 2\tabcolsep} = p{15.30cm} keeps multiline plenaries strictly inside table right border!
+  cat(sprintf("\\rowcolor{%s} \\textbf{%s} & \\multicolumn{2}{>{\\centering\\arraybackslash\\cellcolor{%s}}p{15.30cm}|}{%s} \\\\\n\\hline\n",
+              bg, time_str, bg, label_tex))
+}
+
+# ── THURSDAY ORAL PROGRAMME ──
+cat('
+\\pillbanner{ecoteal}{ORAL PRESENTATION PROGRAMME}
+\\vspace{-6pt}
+\\begingroup
+\\setlength{\\tabcolsep}{5pt}
+\\renewcommand{\\arraystretch}{1.26}\\footnotesize
+\\begin{longtable}{|>{\\centering\\arraybackslash}p{2.15cm}|>{\\centering\\arraybackslash}p{3.95cm}|p{11.00cm}|}
+\\hline
+\\multicolumn{3}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{11pt}\\headingfont\\small\\color{white}\\bfseries Thursday 04.02.2027 \\textendash{} Velká zoologická posluchárna}\\\\[2pt]
+\\hline
+\\endfirsthead
+\\hline
+\\multicolumn{3}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{10pt}\\headingfont\\footnotesize\\color{white}\\bfseries Thursday 04.02.2027 (continued)}\\\\[1.5pt]
+\\hline
+\\endhead
+')
+
+emit_pdf_break_row("08:30--09:00", "\\textbf{Registration \\& Poster mounting}", "white")
+emit_pdf_session_rows(1)
+emit_pdf_break_row("10:15--10:45", "\\textbf{Morning coffee break + Poster session} \\textit{(30 min)}", "ecotealxlight")
+emit_pdf_session_rows(2)
+emit_pdf_break_row("12:35--14:05", "\\textbf{Lunch break} \\textit{(1h 30m)}", "white")
+emit_pdf_session_rows(3)
+emit_pdf_break_row("15:35--16:30", "\\textbf{Afternoon coffee break + Poster session} \\textit{(55 min)}", "ecotealxlight")
+emit_pdf_session_rows(4)
+emit_pdf_break_row("18:00--19:00", "\\textbf{Evening Plenary Talk -- Dr Katherine Baldock:} \\textit{Managing urban greenspaces for pollinators and people: a network approach}", "ecoamberlight")
+emit_pdf_break_row("20:00--late", "\\textbf{Conference Dinner}", "white")
+
+cat('\\end{longtable}\n\\endgroup\n\\newpage\n')
+
+# ── FRIDAY ORAL PROGRAMME ──
+cat('
+\\pillbanner{ecoteal}{ORAL PRESENTATION PROGRAMME}
+\\vspace{-6pt}
+\\begingroup
+\\setlength{\\tabcolsep}{5pt}
+\\renewcommand{\\arraystretch}{1.26}\\footnotesize
+\\begin{longtable}{|>{\\centering\\arraybackslash}p{2.15cm}|>{\\centering\\arraybackslash}p{3.95cm}|p{11.00cm}|}
+\\hline
+\\multicolumn{3}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{11pt}\\headingfont\\small\\color{white}\\bfseries Friday 05.02.2027 \\textendash{} Velká zoologická posluchárna}\\\\[2pt]
+\\hline
+\\endfirsthead
+\\hline
+\\multicolumn{3}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{10pt}\\headingfont\\footnotesize\\color{white}\\bfseries Friday 05.02.2027 (continued)}\\\\[1.5pt]
+\\hline
+\\endhead
+')
+
+emit_pdf_session_rows(5)
+emit_pdf_break_row("10:15--10:45", "\\textbf{Morning coffee break + Poster session} \\textit{(30 min)}", "ecotealxlight")
+emit_pdf_session_rows(6)
+emit_pdf_break_row("12:30--14:00", "\\textbf{Lunch break} \\textit{(1h 30m)}", "white")
+emit_pdf_session_rows(7)
+emit_pdf_break_row("15:30--16:30", "\\textbf{Afternoon coffee break + Poster session} \\textit{(60 min)}", "ecotealxlight")
+emit_pdf_session_rows(8)
+emit_pdf_break_row("18:00--18:40", "\\textbf{ECOFLOR Working Group General Assembly} \\textit{(40 min)}", "ecopurplelight")
+emit_pdf_break_row("18:40--19:05", "\\textbf{Best Student Oral \\& Poster Awards \\& Closing Ceremony}", "ecoamberlight")
+
+cat('\\end{longtable}\n\\endgroup\n\\newpage\n')
+
+# ── FINAL PAGE: POSTER PRESENTATION PROGRAMME (ALL 30 POSTERS ON ONE PAGE) ──
+cat('
+\\pillbanner{ecopurple}{POSTER PRESENTATION PROGRAMME}
+\\vspace{-8pt}
+\\begin{center}
+{\\footnotesize\\color{ecomuted}All \\textbf{', nrow(posters), ' posters} (A0 portrait) are displayed throughout the conference and presented together during\\\\
+\\textbf{Thursday 04.02 \\& Friday 05.02} morning (\\textbf{10:15--10:45}) and afternoon (\\textbf{15:35--16:30} / \\textbf{15:30--16:30}) poster sessions.}
+\\end{center}
+\\vspace{-6pt}
+\\begingroup
+\\setlength{\\tabcolsep}{5pt}
+\\renewcommand{\\arraystretch}{1.13}\\fontsize{7.8pt}{9.5pt}\\selectfont
+\\begin{longtable}{|>{\\centering\\arraybackslash}p{1.25cm}|>{\\centering\\arraybackslash}p{4.10cm}|p{11.75cm}|}
+\\hline
+\\rowcolor{ecoteal}
+\\multicolumn{1}{|c|}{\\rule{0pt}{10pt}\\headingfont\\color{white}\\bfseries Board} &
+\\multicolumn{1}{c|}{\\headingfont\\color{white}\\bfseries Presenter} &
+\\multicolumn{1}{c|}{\\headingfont\\color{white}\\bfseries Poster Title} \\\\[1.5pt]
+\\hline
+\\endfirsthead
+\\hline
+\\rowcolor{ecoteal}
+\\multicolumn{1}{|c|}{\\rule{0pt}{10pt}\\headingfont\\color{white}\\bfseries Board} &
+\\multicolumn{1}{c|}{\\headingfont\\color{white}\\bfseries Presenter} &
+\\multicolumn{1}{c|}{\\headingfont\\color{white}\\bfseries Poster Title (continued)} \\\\[1.5pt]
+\\hline
+\\endhead
+', sep = "")
+
+for (i in seq_len(nrow(posters))) {
+  p <- posters[i, ]
+  row_bg <- if (i %% 2 == 0) "\\rowcolor{ecotealxlight} " else ""
+  cat(sprintf("%s\\textcolor{ecoamberdark}{\\textbf{%s}} & \\textbf{%s} & %s \\\\\n\\hline\n",
+              row_bg, tex_esc(p$Poster_no, italics = FALSE),
+              tex_esc(p$Presenter, italics = FALSE),
+              tex_esc(p$Title, italics = TRUE)))
+}
+
+cat('\\end{longtable}\n\\endgroup\n')
+```

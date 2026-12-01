@@ -18,12 +18,36 @@ suppressPackageStartupMessages({
 })
 
 SHEET_URL <- "https://docs.google.com/spreadsheets/d/1Bteqfwar_brI1vX9S5TOdTiFa-sOn9uMuxG4dkG8Bco/edit"
+GAS_URL <- "https://script.google.com/macros/s/AKfycby5XOhgjSLh1koUSIuSiEL1WyEAOtRXNuaMDey_A20QrQf3tZO2kr3ORvI3jnCBCLOq/exec"
 
 TALK_FORMATS <- c("Oral", "Rising Star")
+.ecoflor_cache <- new.env(parent = emptyenv())
 
 data_source <- function() {
   src <- Sys.getenv("ECOFLOR_SHEET", SHEET_URL)
   if (src == "" || src == "example") "example" else src
+}
+
+CACHE_JSON <- "submission_pipeline/.live_sheet_cache.json"
+
+fetch_gas_payload <- function() {
+  if (!exists("payload", envir = .ecoflor_cache)) {
+    raw <- NULL
+    for (attempt in 1:3) {
+      raw <- tryCatch(jsonlite::fromJSON(GAS_URL, simplifyDataFrame = TRUE), error = function(e) NULL)
+      if (!is.null(raw) && isTRUE(raw$ok)) {
+        tryCatch(jsonlite::write_json(raw, CACHE_JSON, auto_unbox = TRUE), error = function(e) NULL)
+        break
+      }
+      Sys.sleep(0.6)
+    }
+    if ((is.null(raw) || !isTRUE(raw$ok)) && file.exists(CACHE_JSON)) {
+      raw <- jsonlite::fromJSON(CACHE_JSON, simplifyDataFrame = TRUE)
+    }
+    if (is.null(raw) || !isTRUE(raw$ok)) stop("Apps Script endpoint returned an error.")
+    assign("payload", raw, envir = .ecoflor_cache)
+  }
+  get("payload", envir = .ecoflor_cache)
 }
 
 read_tab <- function(tab) {
@@ -32,6 +56,21 @@ read_tab <- function(tab) {
     file <- file.path("submission_pipeline", paste0("example_", tolower(tab), ".csv"))
     message("Using example data: ", file)
     return(read_csv(file, col_types = cols(.default = col_character()), na = ""))
+  }
+  # Prefer non-interactive live Apps Script JSON endpoint when available
+  gas_key <- switch(tab,
+    "Submissions" = "submissions",
+    "Sessions" = "sessions",
+    "Committee_Reviews" = "reviews",
+    NULL
+  )
+  if (!is.null(gas_key) && requireNamespace("jsonlite", quietly = TRUE)) {
+    res <- tryCatch({
+      payload <- fetch_gas_payload()
+      as_tibble(payload[[gas_key]]) %>%
+        mutate(across(everything(), as.character))
+    }, error = function(e) NULL)
+    if (!is.null(res)) return(res)
   }
   googlesheets4::gs4_auth(email = TRUE, cache = ".secrets")
   googlesheets4::read_sheet(src, sheet = tab, col_types = "c", na = "")
@@ -155,7 +194,7 @@ keywords_of <- function(row) {
 
 # ── PROGRAMME TIMES ───────────────────────────────────────────────────────────
 
-#' Start time of each talk: Rising Stars open the session (20 min), followed by standard oral talks (12 min).
+#' Start & end time of each talk: Rising Stars open the session (20 min), followed by standard oral talks (12 min).
 add_talk_times <- function(orals, default_slot = 12, rising_star_slot = 20) {
   orals %>%
     group_by(Session_ID) %>%
@@ -165,8 +204,11 @@ add_talk_times <- function(orals, default_slot = 12, rising_star_slot = 20) {
       offset_min = lag(cumsum(slot), default = 0),
       start = as.POSIXct(paste("2000-01-01", Start_time), format = "%Y-%m-%d %H:%M", tz = "UTC") +
         offset_min * 60,
-      Time = format(start, "%H:%M")
+      end = start + slot * 60,
+      Time = format(start, "%H:%M"),
+      End_time = format(end, "%H:%M"),
+      Time_range = paste0(format(start, "%H:%M"), "–", format(end, "%H:%M"))
     ) %>%
     ungroup() %>%
-    select(-slot, -offset_min, -start)
+    select(-slot, -offset_min, -start, -end)
 }
