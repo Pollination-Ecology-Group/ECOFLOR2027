@@ -185,7 +185,7 @@ session_window <- c(
   "2" = "10:45–12:35",
   "3" = "14:05–15:35",
   "4" = "16:30–18:00",
-  "5" = "09:00–10:15",
+  "5" = "08:45–10:15",
   "6" = "10:45–12:30",
   "7" = "14:00–15:30",
   "8" = "16:30–18:00"
@@ -280,7 +280,7 @@ cat('
 <div class="programme-day">
   <h4>Friday 5 February</h4>
   <ul>
-    <li><strong>09:00–10:15</strong> 🗣️ <a href="#session-5"><strong>S5:</strong> ', html_esc(s_name[["5"]]), '</a></li>
+    <li><strong>08:45–10:15</strong> 🗣️ <a href="#session-5"><strong>S5:</strong> ', html_esc(s_name[["5"]]), '</a></li>
     <li><strong>10:15–10:45</strong> ☕ Coffee break + <a href="#posters">Poster Session</a></li>
     <li><strong>10:45–12:30</strong> 🗣️ <a href="#session-6"><strong>S6:</strong> ', html_esc(s_name[["6"]]), '</a></li>
     <li><strong>12:30–14:00</strong> 🍲 Lunch break <em>(1h 30m)</em></li>
@@ -537,7 +537,7 @@ cat('
 \\hline
 \\multicolumn{2}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{9.5pt}\\headingfont\\color{white}\\bfseries Friday 05.02.2027}\\\\[1pt]
 \\hline
-09:00--10:15 & \\textbf{Session 5:} ', tex_esc(s_name[["5"]]), ' \\\\
+08:45--10:15 & \\textbf{Session 5:} ', tex_esc(s_name[["5"]]), ' \\\\
 \\hline
 \\rowcolor{ecotealxlight} 10:15--10:45 & \\textbf{Morning coffee break + Poster session} \\textit{(all posters presented together)} \\\\
 \\hline
