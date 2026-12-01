@@ -97,7 +97,7 @@ read_contributions <- function() {
 
   accepted %>%
     left_join(sessions, by = "Session_ID", suffix = c("", "_session")) %>%
-    arrange(Session_ID, Order)
+    arrange(Session_ID, desc(Final_format == "Rising Star"), Order, Submission_ID)
 }
 
 read_sessions <- function() {
@@ -160,7 +160,8 @@ format_authors <- function(x, presenter = "") {
   if (!any(a$presenting)) a$presenting <- str_to_lower(a$name) == str_to_lower(presenter)
   name <- md_escape(a$name, italics = FALSE)
   name <- ifelse(a$presenting, paste0("[", name, "]{.underline}"), name)
-  paste0(name, "^", a$affils, "^", collapse = ", ")
+  sup <- ifelse(a$affils == "" | a$affils == "0", "", paste0("^", a$affils, "^"))
+  paste0(name, sup, collapse = ", ")
 }
 
 #' "1. Dept A\n2. Dept B" → "^1^ Dept A\\\n^2^ Dept B" (one per line)
@@ -177,8 +178,21 @@ format_affiliations <- function(x) {
 #' Escapes characters that Markdown/LaTeX would interpret ($ math, * emphasis, @ citations…).
 #' With italics = TRUE, _underscores_ stay active so authors can italicise species names.
 md_escape <- function(x, italics = TRUE) {
-  special <- if (italics) "([\\\\`*{}\\[\\]<>#|$^~@])" else "([\\\\`*_{}\\[\\]<>#|$^~@])"
-  str_replace_all(x, special, "\\\\\\1")
+  x <- ifelse(is.na(x), "", as.character(x))
+  if (italics) {
+    x <- str_replace_all(x, "_([^_]+)_", function(m) {
+      inner <- str_trim(str_sub(m, 2, -2))
+      ifelse(inner == "", "", paste0("ITSTARTX99X", inner, "ITENDX99X"))
+    })
+    x <- str_replace_all(x, "([[:alnum:]])ITSTARTX99X", "\\1 ITSTARTX99X")
+    x <- str_replace_all(x, "ITENDX99X([[:alnum:]])", "ITENDX99X \\1")
+  }
+  x <- str_replace_all(x, "([\\\\`*_{}\\[\\]<>#|$^~@])", "\\\\\\1")
+  if (italics) {
+    x <- str_replace_all(x, fixed("ITSTARTX99X"), "*")
+    x <- str_replace_all(x, fixed("ITENDX99X"), "*")
+  }
+  x
 }
 
 #' Abstract paragraphs separated by blank lines, escaped.
@@ -188,8 +202,12 @@ format_abstract <- function(x) {
 }
 
 keywords_of <- function(row) {
-  kw <- c(row$Keyword_1, row$Keyword_2, row$Keyword_3)
-  kw[!is.na(kw) & kw != ""]
+  raw <- c(row$Keyword_1, row$Keyword_2, row$Keyword_3)
+  raw <- raw[!is.na(raw) & raw != ""]
+  if (!length(raw)) return(character(0))
+  parts <- unlist(str_split(raw, ";\\s*")) %>% str_trim()
+  parts <- parts[parts != "" & !parts %in% c("Yes", "No")]
+  unique(parts)
 }
 
 # ── PROGRAMME TIMES ───────────────────────────────────────────────────────────

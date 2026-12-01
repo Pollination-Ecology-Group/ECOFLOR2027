@@ -28,6 +28,7 @@ format:
         \setmainfont{Inter}[
           Path = fonts/,
           Extension = .ttf,
+          Ligatures = TeX,
           UprightFont = *-Regular,
           BoldFont = *-Bold,
           ItalicFont = *-Italic,
@@ -36,6 +37,7 @@ format:
         \setsansfont{Inter}[
           Path = fonts/,
           Extension = .ttf,
+          Ligatures = TeX,
           UprightFont = *-Regular,
           BoldFont = *-Bold,
           ItalicFont = *-Italic,
@@ -44,6 +46,7 @@ format:
         \newfontfamily\headingfont{Outfit}[
           Path = fonts/,
           Extension = .ttf,
+          Ligatures = TeX,
           UprightFont = *-Regular,
           BoldFont = *-Bold
         ]
@@ -135,18 +138,26 @@ html_esc <- function(x) {
 
 html_sci <- function(x) {
   x <- ifelse(is.na(x), "", as.character(x))
-  x <- str_replace_all(x, "([[:alnum:]])_([^_]+)_", "\\1 _\\2_")
-  x <- str_replace_all(x, "_([^_]+)_([[:alnum:]])", "_\\1_ \\2")
+  x <- str_replace_all(x, "_([^_]+)_", function(m) {
+    inner <- str_trim(str_sub(m, 2, -2))
+    ifelse(inner == "", "", paste0("ITSTARTX99X", inner, "ITENDX99X"))
+  })
+  x <- str_replace_all(x, "([[:alnum:]])ITSTARTX99X", "\\1 ITSTARTX99X")
+  x <- str_replace_all(x, "ITENDX99X([[:alnum:]])", "ITENDX99X \\1")
   escaped <- html_esc(x)
-  str_replace_all(escaped, "_([^_]+)_", "<em>\\1</em>")
+  escaped <- str_replace_all(escaped, fixed("ITSTARTX99X"), "<em>")
+  str_replace_all(escaped, fixed("ITENDX99X"), "</em>")
 }
 
 tex_esc <- function(x, italics = TRUE) {
   x <- ifelse(is.na(x), "", as.character(x))
   if (italics) {
-    x <- str_replace_all(x, "([[:alnum:]])_([^_]+)_", "\\1 _\\2_")
-    x <- str_replace_all(x, "_([^_]+)_([[:alnum:]])", "_\\1_ \\2")
-    x <- str_replace_all(x, "_([^_]+)_", "@@ITSTART@@\\1@@ITEND@@")
+    x <- str_replace_all(x, "_([^_]+)_", function(m) {
+      inner <- str_trim(str_sub(m, 2, -2))
+      ifelse(inner == "", "", paste0("ITSTARTX99X", inner, "ITENDX99X"))
+    })
+    x <- str_replace_all(x, "([[:alnum:]])ITSTARTX99X", "\\1 ITSTARTX99X")
+    x <- str_replace_all(x, "ITENDX99X([[:alnum:]])", "ITENDX99X \\1")
   }
   x <- str_replace_all(x, fixed("\\"), "\\textbackslash{}")
   x <- str_replace_all(x, fixed("{"), "\\{")
@@ -159,8 +170,8 @@ tex_esc <- function(x, italics = TRUE) {
   x <- str_replace_all(x, fixed("^"), "\\textasciicircum{}")
   x <- str_replace_all(x, fixed("~"), "\\textasciitilde{}")
   if (italics) {
-    x <- str_replace_all(x, fixed("@@ITSTART@@"), "\\textit{")
-    x <- str_replace_all(x, fixed("@@ITEND@@"), "}")
+    x <- str_replace_all(x, fixed("ITSTARTX99X"), "\\textit{")
+    x <- str_replace_all(x, fixed("ITENDX99X"), "}")
   }
   x
 }
@@ -197,7 +208,7 @@ session_window <- c(
 #| results: asis
 #| eval: !expr knitr::is_html_output()
 
-cat("```{=html}\n")
+cat(paste0(strrep("\x60", 3), "{=html}\n"))
 cat('
 <style>
   #title-block-header { display: none; }
@@ -222,6 +233,7 @@ cat('
 
   <div class="prog-actions-row">
     <a href="Ecoflor_2027_programme.pdf" target="_blank" class="btn-prog-pdf"><i class="bi bi-file-earmark-pdf-fill"></i> Download Printable PDF Programme</a>
+    <a href="Ecoflor_2027_Book_of_abstracts.html" class="btn-prog-jump">📖 Book of Abstracts</a>
     <a href="#at-a-glance" class="btn-prog-jump">🗓️ At a Glance</a>
     <a href="#wednesday" class="btn-prog-jump">Wed 3 Feb</a>
     <a href="#thursday" class="btn-prog-jump">Thu 4 Feb</a>
@@ -332,11 +344,11 @@ render_html_session <- function(sid) {
     <div class="prog-talk-row%s" data-searchable="%s" data-rs="%s" data-student="%s">
       <div class="prog-talk-time">%s</div>
       <div class="prog-talk-speaker">%s%s<span class="prog-speaker-sub">%s</span></div>
-      <div class="prog-talk-title">%s%s</div>
+      <div class="prog-talk-title">%s<a href="Ecoflor_2027_Book_of_abstracts.html#%s" style="color:inherit; text-decoration:none;">%s</a></div>
     </div>
 ', rs_cls, html_esc(hay), ifelse(is_rs, "1", "0"), ifelse(is_stu, "1", "0"),
    html_esc(t$Time_range), html_esc(t$Presenter), stu_badge, html_esc(t$Country),
-   rs_badge, html_sci(t$Title)))
+   rs_badge, tolower(t$Submission_ID), html_sci(t$Title)))
   }
 
   cat('  </div>\n</section>\n')
@@ -411,12 +423,12 @@ for (i in seq_len(nrow(posters))) {
       <tr class="prog-poster-row" data-searchable="%s" data-rs="0" data-student="%s">
         <th>%s</th>
         <td><strong>%s</strong>%s<br><span style="font-size:0.78rem; color:#5E7272;">%s</span></td>
-        <td>%s</td>
+        <td><a href="Ecoflor_2027_Book_of_abstracts.html#%s" style="color:inherit; text-decoration:none;">%s</a></td>
         <td style="font-size:0.82rem; color:#2A8A8A;">%s</td>
       </tr>
 ', html_esc(hay), ifelse(is_stu, "1", "0"), html_esc(p$Poster_no),
    html_esc(p$Presenter), stu_badge, html_esc(p$Country),
-   html_sci(p$Title), html_esc(p$Keyword_1)))
+   tolower(p$Submission_ID), html_sci(p$Title), html_esc(p$Keyword_1)))
 }
 
 cat('    </tbody>\n  </table>\n</div>\n')
@@ -463,7 +475,7 @@ cat('
 })();
 </script>
 ')
-cat("\n```\n")
+cat(paste0("\n", strrep("\x60", 3), "\n"))
 ```
 
 ```{r}

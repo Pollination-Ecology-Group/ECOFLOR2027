@@ -29,7 +29,7 @@ EcoFlor is a working group of the [**Spanish Association of Terrestrial Ecology 
 
 The EcoFlor annual meeting brings together scientists interested in floral ecology and evolution. Its goal is to promote discussion, networking, and creativity in science, involving students at all career stages in an open and friendly environment. Participants are invited to present their ongoing projects and engage in critical scientific discussion and networking.
 
-The meeting will feature plenary talks by [**Dr Robert Tropek**](#robert_tropek) and [**Dr Katherine Baldock**](#katherine_baldock) (one on [Wednesday evening](#programme) to open the meeting, and one on [Thursday evening](#programme)), alongside two full days of oral and poster presentations (Thursday 4th and Friday 5th February, **09:00–19:00**), thematically organised based on submitted abstracts.
+The meeting will feature plenary talks by [**Dr Robert Tropek**](#robert_tropek) and [**Dr Katherine Baldock**](#katherine_baldock) (one on [Wednesday evening](#programme) to open the meeting, and one on [Thursday evening](#programme)), alongside two full days of oral and poster presentations (Thursday 4th and Friday 5th February), thematically organised across eight sessions based on submitted abstracts.
 
 In addition, there will be two possible excursions on [**Saturday 6th February**](#excursion):
 
@@ -165,8 +165,8 @@ All ECOFLOR 2027 participants — whether presenting an oral talk or a poster �
 ::::::::: {#programme}
 ## Programme {style="text-align: center;"}
 
-::: {style="text-align: center;"}
-🗓 Preliminary outline — the detailed programme will be announced after the registration deadline.
+::: {style="text-align: center; margin-bottom: 1.2rem;"}
+🗓 Explore the [**Full Conference Programme**](Ecoflor_2027_programme.html) ([**PDF**](Ecoflor_2027_programme.pdf)) and [**Book of Abstracts**](Ecoflor_2027_Book_of_abstracts.html) ([**PDF**](Ecoflor_2027_Book_of_abstracts.pdf)).
 :::
 
 ::::::: programme-days
@@ -186,13 +186,13 @@ All ECOFLOR 2027 participants — whether presenting an oral talk or a poster �
 #### Thursday 4 February {.programme-title}
 
 -   08:30–09:00 📝 **Registration & poster mounting**
--   09:00–10:15 🗣 [**Session 1: Floral Evolution, Traits & Signals I**](#oral-presentations)
--   10:15–10:45 ☕ **Morning coffee break & [**Poster Session**](#poster-presentations)** *(30 min)*
--   10:45–12:35 🗣 [**Session 2: Breeding Systems & Reproductive Success**](#oral-presentations)
+-   09:00–10:15 🗣 [**Session 1: Floral Evolution, Traits & Signals I**](Ecoflor_2027_programme.html#session-1)
+-   10:15–10:45 ☕ **Morning coffee break & [**Poster Session**](Ecoflor_2027_programme.html#posters)** *(30 min)*
+-   10:45–12:35 🗣 [**Session 2: Breeding Systems & Reproductive Success**](Ecoflor_2027_programme.html#session-2)
 -   12:35–14:05 🍲 [**Lunch break**](#where-to-eat-and-drink) *(1h 30m)*
--   14:05–15:35 🗣 [**Session 3: Floral Evolution, Signals & Plasticity II**](#oral-presentations)
--   15:35–16:30 ☕ **Afternoon coffee break & [**Poster Session**](#poster-presentations)** *(55 min)*
--   16:30–18:00 🗣 [**Session 4: Urban Pollination & Greenspaces**](#oral-presentations)
+-   14:05–15:35 🗣 [**Session 3: Floral Evolution, Signals & Plasticity II**](Ecoflor_2027_programme.html#session-3)
+-   15:35–16:30 ☕ **Afternoon coffee break & [**Poster Session**](Ecoflor_2027_programme.html#posters)** *(55 min)*
+-   16:30–18:00 🗣 [**Session 4: Urban Pollination & Greenspaces**](Ecoflor_2027_programme.html#session-4)
 -   18:00–19:00 🎤 [**Evening plenary talk**](#speakers) ([**Dr Katherine Baldock**](#katherine_baldock))
 -   20:00 🍻 **Conference dinner** *(venue to be announced)*
 :::
@@ -200,13 +200,13 @@ All ECOFLOR 2027 participants — whether presenting an oral talk or a poster �
 ::: programme-day
 #### Friday 5 February {.programme-title}
 
--   08:45–10:15 🗣 [**Session 5: Pollinator Behaviour, Foraging & Pollen Transfer**](#oral-presentations)
--   10:15–10:45 ☕ **Morning coffee break & [**Poster Session**](#poster-presentations)** *(30 min)*
--   10:45–12:30 🗣 [**Session 6: Communities, Networks, Conservation & Global Change**](#oral-presentations)
+-   08:45–10:15 🗣 [**Session 5: Pollinator Behaviour, Foraging & Pollen Transfer**](Ecoflor_2027_programme.html#session-5)
+-   10:15–10:45 ☕ **Morning coffee break & [**Poster Session**](Ecoflor_2027_programme.html#posters)** *(30 min)*
+-   10:45–12:30 🗣 [**Session 6: Communities, Networks, Conservation & Global Change**](Ecoflor_2027_programme.html#session-6)
 -   12:30–14:00 🍲 [**Lunch break**](#where-to-eat-and-drink) *(1h 30m)*
--   14:00–15:30 🗣 [**Session 7: Agricultural, Horticultural & Applied Pollination**](#oral-presentations)
--   15:30–16:30 ☕ **Afternoon coffee break & [**Poster Session**](#poster-presentations)** *(60 min)*
--   16:30–18:00 🗣 [**Session 8: Multi-trophic Interactions & Emerging Methods**](#oral-presentations)
+-   14:00–15:30 🗣 [**Session 7: Agricultural, Horticultural & Applied Pollination**](Ecoflor_2027_programme.html#session-7)
+-   15:30–16:30 ☕ **Afternoon coffee break & [**Poster Session**](Ecoflor_2027_programme.html#posters)** *(60 min)*
+-   16:30–18:00 🗣 [**Session 8: Multi-trophic Interactions & Emerging Methods**](Ecoflor_2027_programme.html#session-8)
 -   18:00–18:40 🗳️ **ECOFLOR Working Group General Assembly** *(40 min)*
 -   18:40–19:05 🏆 **Awards & closing ceremony**
 :::

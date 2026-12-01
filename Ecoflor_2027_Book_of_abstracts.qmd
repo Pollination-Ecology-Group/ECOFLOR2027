@@ -1,140 +1,492 @@
 ---
 title: "ECOFLOR 2027: Book of Abstracts"
+title-block-banner: false
+search: false
 format:
   html:
     toc: true
-    theme: cosmo
+    toc-depth: 2
+    toc-title: "Book Sections"
+    page-layout: full
+    theme: [cosmo, custom_theme.scss]
   pdf:
     toc: false
     number-sections: false
     colorlinks: true
     pdf-engine: xelatex
+    papersize: a4
+    geometry:
+      - top=1.9cm
+      - bottom=2.0cm
+      - left=1.8cm
+      - right=1.8cm
     linkcolor: "ecoteal"
     urlcolor: "ecoteal"
     include-in-header:
       text: |
+        \usepackage{fontspec}
+        \setmainfont{Inter}[
+          Path = fonts/,
+          Extension = .ttf,
+          Ligatures = TeX,
+          UprightFont = *-Regular,
+          BoldFont = *-Bold,
+          ItalicFont = *-Italic,
+          BoldItalicFont = *-BoldItalic
+        ]
+        \setsansfont{Inter}[
+          Path = fonts/,
+          Extension = .ttf,
+          Ligatures = TeX,
+          UprightFont = *-Regular,
+          BoldFont = *-Bold,
+          ItalicFont = *-Italic,
+          BoldItalicFont = *-BoldItalic
+        ]
+        \newfontfamily\headingfont{Outfit}[
+          Path = fonts/,
+          Extension = .ttf,
+          Ligatures = TeX,
+          UprightFont = *-Regular,
+          BoldFont = *-Bold
+        ]
         \usepackage{sectsty}
         \usepackage{xcolor}
+        \usepackage{graphicx}
+        \usepackage{tikz}
+        \usepackage{fancyhdr}
+        \usepackage{lastpage}
+        \usepackage{needspace}
+        \usepackage{multicol}
         \definecolor{ecoteal}{HTML}{2A8A8A}
-        \definecolor{ecoamber}{HTML}{C8862A}
-        \sectionfont{\color{ecoteal}\sffamily}
-        \subsectionfont{\color{ecoteal}\sffamily}
-        \subsubsectionfont{\color{ecoamber}\sffamily}
+        \definecolor{ecotealmid}{HTML}{3BBFBF}
+        \definecolor{ecoteallight}{HTML}{D6F4F4}
+        \definecolor{ecopurple}{HTML}{7B4FB0}
+        \definecolor{ecopurpledark}{HTML}{5A3580}
+        \definecolor{ecopurplelight}{HTML}{EADCF8}
+        \definecolor{ecoamber}{HTML}{C48920}
+        \definecolor{ecoamberlight}{HTML}{FBF0D0}
+        \definecolor{ecodark}{HTML}{1A2B2B}
+        \definecolor{ecomuted}{HTML}{5A6E6E}
+        \sectionfont{\headingfont\color{ecoteal}\bfseries}
+        \subsectionfont{\headingfont\color{ecopurpledark}\bfseries}
+        \subsubsectionfont{\headingfont\color{ecodark}\bfseries}
+        \pagestyle{fancy}
+        \fancyhf{}
+        \renewcommand{\headrulewidth}{0.4pt}
+        \renewcommand{\headrule}{\hbox to\headwidth{\color{ecoteallight}\leaders\hrule height \headrulewidth\hfill}}
+        \fancyhead[L]{\footnotesize\color{ecomuted}\headingfont ECOFLOR 2027 -- Praha $\cdot$ Book of Abstracts}
+        \fancyhead[R]{\footnotesize\color{ecomuted}3--6 February 2027}
+        \fancyfoot[L]{\footnotesize\color{ecomuted}Faculty of Science, Charles University $\cdot$ Viničná 7, Praha 2}
+        \fancyfoot[R]{\footnotesize\color{ecoteal}\textbf{Page \thepage\ of \pageref*{LastPage}}}
         \let\maketitle\relax
+        \newcommand{\pillbanner}[2]{%
+          \begin{center}%
+          \begin{tikzpicture}%
+            \node[fill=#1, rounded corners=12pt, inner xsep=22pt, inner ysep=7pt, text=white] {%
+              {\headingfont\Large\bfseries #2}%
+            };%
+          \end{tikzpicture}%
+          \end{center}%
+        }
 execute:
   echo: false
-  warning: true
+  warning: false
 ---
 
 ```{r}
 #| label: setup
 #| include: false
-
-# Data: set SHEET_URL in R/ecoflor_submissions.R (or env ECOFLOR_SHEET);
-# without it the example data in submission_pipeline/ are used.
 source("R/ecoflor_submissions.R")
 
+sessions <- read_sessions()
 contributions <- read_contributions()
-orals <- contributions %>% filter(Final_format %in% TALK_FORMATS)
-posters <- contributions %>% filter(Final_format == "Poster")
 
-render_abstract <- function(row, label) {
-  cat("### ", md_escape(row$Title), " {#", tolower(row$Submission_ID), "}\n\n", sep = "")
-  cat("[", label, " · ", row$Submission_ID, "]{.smallcaps}\n\n", sep = "")
-  cat(format_authors(row$Authors, row$Presenter), "\n\n", sep = "")
-  cat("::: {.small}\n", format_affiliations(row$Affiliations), "\n:::\n\n", sep = "")
-  cat(format_abstract(row$Abstract), "\n\n", sep = "")
-  kw <- keywords_of(row)
-  if (length(kw)) cat("*Keywords:* ", paste(md_escape(kw), collapse = ", "), "\n\n", sep = "")
-  cat("---\n\n")
+orals <- contributions %>%
+  filter(Final_format %in% TALK_FORMATS) %>%
+  add_talk_times()
+
+posters <- contributions %>%
+  filter(Final_format == "Poster") %>%
+  arrange(Order, Submission_ID) %>%
+  mutate(Poster_no = sprintf("P%02d", row_number()))
+
+session_window <- c(
+  "1" = "Thursday 4 February 2027 · 09:00–10:15",
+  "2" = "Thursday 4 February 2027 · 10:45–12:35",
+  "3" = "Thursday 4 February 2027 · 14:05–15:35",
+  "4" = "Thursday 4 February 2027 · 16:30–18:00",
+  "5" = "Friday 5 February 2027 · 08:45–10:15",
+  "6" = "Friday 5 February 2027 · 10:45–12:30",
+  "7" = "Friday 5 February 2027 · 14:00–15:30",
+  "8" = "Friday 5 February 2027 · 16:30–18:00"
+)
+
+html_esc <- function(x) {
+  x <- ifelse(is.na(x), "", as.character(x))
+  x <- str_replace_all(x, "&", "&amp;")
+  x <- str_replace_all(x, "<", "&lt;")
+  x <- str_replace_all(x, ">", "&gt;")
+  x <- str_replace_all(x, "\"", "&quot;")
+  x
 }
 
-render_block <- function(data, label_fun) {
-  for (sid in unique(data$Session_ID)) {
-    sess <- data %>% filter(Session_ID == sid)
-    cat("\n## ", sess$Session_Name[1], "\n\n", sep = "")
-    for (i in seq_len(nrow(sess))) render_abstract(sess[i, ], label_fun(sess[i, ], i))
-  }
+html_sci <- function(x) {
+  x <- ifelse(is.na(x), "", as.character(x))
+  x <- str_replace_all(x, "_([^_]+)_", function(m) {
+    inner <- str_trim(str_sub(m, 2, -2))
+    ifelse(inner == "", "", paste0("ITSTARTX99X", inner, "ITENDX99X"))
+  })
+  x <- str_replace_all(x, "([[:alnum:]])ITSTARTX99X", "\\1 ITSTARTX99X")
+  x <- str_replace_all(x, "ITENDX99X([[:alnum:]])", "ITENDX99X \\1")
+  escaped <- html_esc(x)
+  escaped <- str_replace_all(escaped, fixed("ITSTARTX99X"), "<em>")
+  str_replace_all(escaped, fixed("ITENDX99X"), "</em>")
+}
+
+html_authors <- function(x, presenter = "") {
+  a <- parse_authors(x)
+  if (!any(a$presenting)) a$presenting <- str_to_lower(a$name) == str_to_lower(presenter)
+  nm <- html_esc(a$name)
+  nm <- ifelse(a$presenting, paste0("<u><strong>", nm, "</strong></u>"), nm)
+  sup <- ifelse(a$affils == "" | a$affils == "0", "", paste0("<sup>", html_esc(a$affils), "</sup>"))
+  paste0(nm, sup, collapse = ", ")
+}
+
+html_affils <- function(x) {
+  lines <- str_split(x, "\n")[[1]] %>% str_trim() %>% discard(~ .x == "")
+  m <- str_match(lines, "^(\\d+)\\s*[.)]?\\s*(.*)$")
+  num <- ifelse(is.na(m[, 2]), "", paste0("<sup>", html_esc(m[, 2]), "</sup> "))
+  txt <- ifelse(is.na(m[, 3]), html_esc(lines), html_esc(m[, 3]))
+  paste0(num, txt, collapse = "<br>")
+}
+
+html_abstract <- function(x) {
+  paras <- str_split(x, "\n\\s*\n")[[1]] %>% str_squish() %>% discard(~ .x == "")
+  paste0("<p>", map_chr(paras, html_sci), "</p>", collapse = "\n")
 }
 ```
 
 ::: {.content-visible when-format="pdf"}
 \begin{titlepage}
+\thispagestyle{empty}
 \centering
-\vspace*{2cm}
-{\Huge \textbf{ECOFLOR 2027} \par}
-\vspace{0.5cm}
-{\LARGE Book of Abstracts \par}
-\vspace{1.5cm}
-\includegraphics[width=0.55\textwidth]{images/logos/logo2027.png}
-\vspace{1.5cm}
-
-{\large 24th Annual Meeting of the Floral Ecology and Evolution Working Group \par}
-\vspace{0.3cm}
-{\large 3–6 February 2027 · Faculty of Science, Charles University · Prague \par}
+\vspace*{1.2cm}
+\includegraphics[width=0.46\textwidth]{images/logos/logo2027.png}\par
+\vspace{1.0cm}
+{\headingfont\Huge\bfseries\color{ecoteal} ECOFLOR 2027 -- PRAHA \par}
+\vspace{0.35cm}
+{\headingfont\LARGE\bfseries\color{ecopurpledark} Book of Abstracts \par}
+\vspace{0.8cm}
+{\color{ecotealmid}\rule{0.55\textwidth}{1.5pt}\par}
+\vspace{0.8cm}
+{\headingfont\large\bfseries\color{ecodark} 24th Annual Meeting of the Floral Ecology and Evolution Working Group \par}
+\vspace{0.35cm}
+{\normalsize\color{ecomuted} \textbf{3--6 February 2027} \par}
+\vspace{0.15cm}
+{\normalsize\color{ecomuted} Faculty of Science, Charles University $\cdot$ Viničná 7, Praha 2, Czech Republic \par}
+\vspace{0.15cm}
+{\small\color{ecomuted} Velká zoologická posluchárna (Great Zoological Lecture Hall, 2nd floor) \par}
 \vfill
-{\normalsize \today \par}
+{\small\color{ecomuted} Organised in cooperation with the \textbf{Česká společnost pro ekologii (ČSPE)} and the \textbf{Asociación Española de Ecología Terrestre (AEET)} \par}
+\vspace{0.6cm}
 \end{titlepage}
 
 \newpage
+\setcounter{tocdepth}{2}
 \tableofcontents
 \newpage
 :::
 
-# Welcome {.unnumbered}
+```{r}
+#| label: html-hero
+#| results: asis
+#| eval: !expr knitr::is_html_output()
 
-Welcome to ECOFLOR 2027 in Prague! This book contains the abstracts of all oral and poster presentations, ordered as in the programme. Presenting authors are underlined.
+raw_html_open <- paste0(strrep("\x60", 3), "{=html}\n")
+raw_html_close <- paste0("\n", strrep("\x60", 3), "\n")
 
-The meeting is organised by researchers at the [Faculty of Science, Charles University](https://www.natur.cuni.cz/eng) in cooperation with the [Česká společnost pro ekologii](https://www.cspe.cz/) (ČSPE) and the [Asociación Española de Ecología Terrestre](https://www.aeet.org/) (AEET).
+cat(raw_html_open)
+cat('
+<style>
+  #title-block-header { display: none; }
+</style>
 
-`r nrow(orals)` oral presentations · `r nrow(posters)` posters
+<div class="prog-hero">
+  <img src="images/logos/logo2027.png" alt="ECOFLOR 2027 Praha logo" style="max-width: 280px; width: 100%; height: auto; margin-bottom: 0.7rem;" />
+  <div><span class="prog-hero-eyebrow">24th Annual Meeting · 3–6 February 2027 · Prague</span></div>
+  <h1 class="prog-hero-title">ECOFLOR 2027 · Book of Abstracts</h1>
+  <p class="prog-hero-sub">
+    Complete collection of plenary, Rising Stars, oral, and poster abstracts in chronological programme order.<br>
+    Presenting authors are <u><strong>underlined</strong></u>.
+  </p>
+
+  <div class="prog-stats-row">
+    <span class="prog-stat-pill">🎤 <strong>2</strong> Plenary Lectures</span>
+    <span class="prog-stat-pill">🗣️ <strong>', nrow(orals), '</strong> Oral &amp; Rising Stars Talks</span>
+    <span class="prog-stat-pill">🖼️ <strong>', nrow(posters), '</strong> Posters (P01–P', sprintf("%02d", nrow(posters)), ')</span>
+  </div>
+
+  <div class="prog-actions-row">
+    <a href="Ecoflor_2027_Book_of_abstracts.pdf" target="_blank" class="btn-prog-pdf"><i class="bi bi-file-earmark-pdf-fill"></i> Download Printable PDF Book of Abstracts</a>
+    <a href="Ecoflor_2027_programme.html" class="btn-prog-jump">🗓️ Back to Conference Programme</a>
+    <a href="#plenary-lectures" class="btn-prog-jump">Plenaries</a>
+    <a href="#oral-presentations" class="btn-prog-jump">Oral Sessions (S1–S8)</a>
+    <a href="#poster-presentations" class="btn-prog-jump">Posters (P01–P', sprintf("%02d", nrow(posters)), ')</a>
+    <a href="#keyword-index" class="btn-prog-jump">Keyword Index</a>
+    <a href="#author-index" class="btn-prog-jump">Author Index</a>
+  </div>
+</div>
+
+<div class="prog-search-bar" role="search" aria-label="Search abstracts">
+  <input type="search" id="boaSearchInput" placeholder="🔍 Search abstract text, author, species, session, or ID (e.g. EF27-022, Opedal, Viscaria, urban)..." aria-label="Search abstracts" />
+</div>
+', sep = "")
+cat(raw_html_close)
+```
+
+# Welcome & Committees {.unnumbered}
+
+Welcome to **ECOFLOR 2027** in Prague! This volume contains all **2 plenary lectures**, **`r nrow(orals)` oral and Rising Stars presentations** across **8 thematic sessions**, and **`r nrow(posters)` poster presentations (`P01`–`P30`)**, ordered strictly according to the [Conference Programme](Ecoflor_2027_programme.html). Presenting authors are underlined.
+
+- **Host & Partner Institutions:** [Faculty of Science, Charles University](https://www.natur.cuni.cz/eng) (Přírodovědecká fakulta UK, Viničná 7, Praha 2), [Česká společnost pro ekologii](https://www.cspe.cz/) (ČSPE), and [Asociación Española de Ecología Terrestre](https://www.aeet.org/) (AEET).
+- **Scientific Evaluation Committee:** Jakub Štenc, Sailee Sakhalkar, Guillermo Uceda-Gómez, Anna E-Vojtkó.
+- **Workshops (Wednesday 3 February, 10:00–13:00):** *Workshop 1: Pollinators for Non-Entomologists* (Tadeáš Ryšan) · *Workshop 2: Basic Introduction to YOLO and Visual Analytical Tools* (Jakub Štenc).
 
 \newpage
 
-# Oral presentations
+# Plenary Lectures {#plenary-lectures}
 
 ```{r}
+#| label: render-plenaries
 #| results: asis
-render_block(orals, function(row, i) if (row$Final_format == "Rising Star") "Rising Stars talk" else "Talk")
+
+plenaries <- tibble(
+  id = c("plenary-1", "plenary-2"),
+  badge = c("Opening Plenary Lecture · Wednesday 3 February · 17:00–18:00",
+            "Evening Plenary Lecture · Thursday 4 February · 18:00–19:00"),
+  speaker = c("doc. Robert Tropek", "Dr Katherine Baldock"),
+  affil = c("Department of Ecology, Faculty of Science, Charles University, Prague & Institute of Entomology, Biology Centre of the Czech Academy of Sciences, České Budějovice, Czech Republic",
+            "School of Geography and Natural Sciences, Northumbria University, Newcastle upon Tyne, United Kingdom"),
+  title = c("Geographic patterns in plant–pollinator interactions: from mountain slopes to the globe",
+            "Managing urban greenspaces for pollinators and people: a network approach"),
+  body = c(
+    "Robert Tropek is an associate professor and head of the Insect Community Ecology Research Group based at the Faculty of Science, Charles University, and the Institute of Entomology, Biology Centre of the Czech Academy of Sciences. His research focuses on insect diversity, community ecology and conservation in both natural and human-modified habitats, with butterflies and moths as the main focal groups. In plant–pollinator interactions, he is particularly interested in the trade-offs between specialisation and generalisation across scales, from fine details of particular systems to broad geographic patterns and their drivers. In his opening plenary talk, he explores how plant–pollinator communities and their interactions change across geographic gradients, moving from elevational gradients on Mount Cameroon and in the Krkonoše Mountains to a global synthesis of more than 3,400 pollination networks, asking whether plant and pollinator diversity, floral traits, and interaction specialisation follow general geographic rules.",
+    "Katherine Baldock is an associate professor in the School of Geography and Natural Sciences at Northumbria University, Newcastle upon Tyne, UK. Her research focuses on plant–pollinator interactions at a community level, applying an ecological network approach to understand how anthropogenic activities affect plant and pollinator communities across urban, agricultural, and natural landscapes. Drawing on research from the UK Urban Pollinators Project across urban allotments, gardens, parks, and greenspaces, as well as policy and practitioner partnerships, her plenary lecture examines how network approaches can guide practical urban greenspace management that supports both pollinator biodiversity and human wellbeing."
+  )
+)
+
+if (knitr::is_html_output()) {
+  cat(paste0(strrep("\x60", 3), "{=html}\n"))
+  for (i in seq_len(nrow(plenaries))) {
+    pl <- plenaries[i, ]
+    hay <- tolower(paste(pl$speaker, pl$title, pl$affil, pl$body))
+    cat(sprintf('
+<article class="boa-card is-plenary" id="%s" data-boa-search="%s">
+  <div class="boa-meta-row">
+    <span class="boa-pill pill-amber">🎤 %s</span>
+  </div>
+  <h3>%s</h3>
+  <div class="boa-authors"><u><strong>%s</strong></u></div>
+  <div class="boa-affils">%s</div>
+  <div class="boa-abstract"><p>%s</p></div>
+</article>
+', pl$id, html_esc(hay), html_esc(pl$badge), html_esc(pl$title), html_esc(pl$speaker), html_esc(pl$affil), html_esc(pl$body)))
+  }
+  cat(paste0("\n", strrep("\x60", 3), "\n"))
+} else {
+  for (i in seq_len(nrow(plenaries))) {
+    pl <- plenaries[i, ]
+    cat("\\needspace{9\\baselineskip}\n\n")
+    cat("### ", md_escape(pl$title), " {#", pl$id, "}\n\n", sep = "")
+    cat("[", md_escape(pl$badge, italics = FALSE), "]{.smallcaps}\n\n", sep = "")
+    cat("[", md_escape(pl$speaker, italics = FALSE), "]{.underline}\n\n", sep = "")
+    cat("::: {.small}\n", md_escape(pl$affil, italics = FALSE), "\n:::\n\n", sep = "")
+    cat(md_escape(pl$body), "\n\n---\n\n", sep = "")
+  }
+}
 ```
 
 \newpage
 
-# Posters
+# Oral Presentations {#oral-presentations}
 
 ```{r}
+#| label: render-orals
 #| results: asis
-poster_no <- setNames(seq_len(nrow(posters)), posters$Submission_ID)
-render_block(posters, function(row, i) paste("Poster", poster_no[[row$Submission_ID]]))
+
+render_pdf_entry <- function(row, badge_text) {
+  cat("\\needspace{9\\baselineskip}\n\n")
+  cat("### ", md_escape(row$Title), " {#", tolower(row$Submission_ID), "}\n\n", sep = "")
+  cat("[", md_escape(badge_text, italics = FALSE), " · ", row$Submission_ID, "]{.smallcaps}\n\n", sep = "")
+  cat(format_authors(row$Authors, row$Presenter), "\n\n", sep = "")
+  cat("::: {.small}\n", format_affiliations(row$Affiliations), "\n:::\n\n", sep = "")
+  cat(format_abstract(row$Abstract), "\n\n", sep = "")
+  kw <- keywords_of(row)
+  if (length(kw)) cat("*Keywords:* ", paste(md_escape(kw, italics = FALSE), collapse = ", "), "\n\n", sep = "")
+  cat("---\n\n")
+}
+
+render_html_entry <- function(row, pill_text, pill_cls, card_cls = "") {
+  kw <- keywords_of(row)
+  hay <- tolower(paste(row$Submission_ID, pill_text, row$Presenter, row$Authors, row$Title, row$Affiliations, row$Abstract, paste(kw, collapse = " ")))
+  stu_pill <- if (isTRUE(row$Student)) '<span class="boa-pill">🎓 Student</span>' else ""
+  kw_html <- if (length(kw)) paste0('<div class="boa-keywords"><strong>Keywords:</strong> ', html_esc(paste(kw, collapse = " · ")), '</div>') else ""
+
+  cat(sprintf('
+<article class="boa-card %s" id="%s" data-boa-search="%s">
+  <div class="boa-meta-row">
+    <span class="boa-pill %s">%s</span>
+    <span class="boa-pill pill-id">%s</span>
+    %s
+  </div>
+  <h3>%s</h3>
+  <div class="boa-authors">%s</div>
+  <div class="boa-affils">%s</div>
+  <div class="boa-abstract">%s</div>
+  %s
+</article>
+', card_cls, tolower(row$Submission_ID), html_esc(hay),
+   pill_cls, html_esc(pill_text), html_esc(row$Submission_ID), stu_pill,
+   html_sci(row$Title), html_authors(row$Authors, row$Presenter),
+   html_affils(row$Affiliations), html_abstract(row$Abstract), kw_html))
+}
+
+for (sid in sort(unique(orals$Session_ID))) {
+  sess <- orals %>% filter(Session_ID == sid)
+  win_str <- session_window[[as.character(sid)]]
+  if (knitr::is_html_output()) {
+    cat(sprintf('\n## Session %d: %s {#oral-session-%d}\n\n', sid, md_escape(sess$Session_Name[1], italics = FALSE), sid))
+    cat(paste0(strrep("\x60", 3), "{=html}\n"))
+    cat(sprintf('<div class="boa-session-sub" style="margin:-0.4rem 0 1rem 0; text-align:center; font-weight:600; color:#5E7272;">📅 %s · %d presentations</div>\n',
+                html_esc(win_str), nrow(sess)))
+    for (i in seq_len(nrow(sess))) {
+      r <- sess[i, ]
+      is_rs <- r$Final_format == "Rising Star"
+      p_txt <- paste0(r$Time_range, " · ", if (is_rs) "🌟 Rising Stars Talk (20m)" else "🗣️ Oral Talk (12m)")
+      render_html_entry(r, p_txt, if (is_rs) "pill-purple" else "", if (is_rs) "is-rising" else "")
+    }
+    cat(paste0("\n", strrep("\x60", 3), "\n"))
+  } else {
+    cat(sprintf("\n## Session %d: %s\n\n", sid, md_escape(sess$Session_Name[1], italics = FALSE)))
+    cat("*", md_escape(win_str, italics = FALSE), "*\n\n", sep = "")
+    for (i in seq_len(nrow(sess))) {
+      r <- sess[i, ]
+      lbl <- paste0(r$Time_range, " · ", if (r$Final_format == "Rising Star") "Rising Stars talk (20 min)" else "Oral talk (12 min)")
+      render_pdf_entry(r, lbl)
+    }
+  }
+}
 ```
 
 \newpage
 
-# Keyword index
+# Poster Presentations {#poster-presentations}
 
 ```{r}
+#| label: render-posters
 #| results: asis
-kw_index <- contributions %>%
-  select(Submission_ID, Keyword_1, Keyword_2, Keyword_3) %>%
-  pivot_longer(-Submission_ID, values_to = "Keyword") %>%
-  filter(Keyword != "") %>%
+
+if (knitr::is_html_output()) {
+  cat(paste0(strrep("\x60", 3), "{=html}\n"))
+  cat('<p style="text-align:center; color:#5E7272; font-weight:600; margin-bottom:1.2rem;">All 30 posters (boards <strong>P01–P30</strong>, A0 vertical) are displayed throughout the conference and presented together during the Thursday 4 &amp; Friday 5 February morning and afternoon poster sessions.</p>\n')
+  for (i in seq_len(nrow(posters))) {
+    p <- posters[i, ]
+    render_html_entry(p, paste0("🖼️ Poster ", p$Poster_no), "pill-amber", "is-poster")
+  }
+  cat(paste0("\n", strrep("\x60", 3), "\n"))
+} else {
+  cat("*Thursday 4 & Friday 5 February 2027 · Morning (10:15–10:45) & Afternoon (15:35–16:30 / 15:30–16:30) Poster Sessions · All 30 posters presented together*\n\n")
+  for (i in seq_len(nrow(posters))) {
+    p <- posters[i, ]
+    render_pdf_entry(p, paste0("Poster ", p$Poster_no))
+  }
+}
+```
+
+\newpage
+
+# Keyword Index {#keyword-index}
+
+```{r}
+#| label: render-kw-index
+#| results: asis
+
+kw_rows <- map_dfr(seq_len(nrow(contributions)), function(i) {
+  kws <- keywords_of(contributions[i, ])
+  if (!length(kws)) return(tibble(Submission_ID = character(0), Keyword = character(0)))
+  tibble(Submission_ID = contributions$Submission_ID[i], Keyword = kws)
+})
+
+kw_index <- kw_rows %>%
+  distinct(Submission_ID, Keyword) %>%
+  arrange(Keyword, Submission_ID) %>%
   group_by(Keyword) %>%
-  summarise(ids = paste0("[", Submission_ID, "](#", tolower(Submission_ID), ")", collapse = ", ")) %>%
-  arrange(Keyword, .locale = "en")
-cat(paste0("**", md_escape(kw_index$Keyword), "** — ", kw_index$ids, collapse = "\\\n"), "\n")
+  summarise(ids = paste0("[", Submission_ID, "](#", tolower(Submission_ID), ")", collapse = ", "), .groups = "drop") %>%
+  arrange(str_to_lower(Keyword))
+
+cat(paste0("**", md_escape(kw_index$Keyword, italics = FALSE), "** — ", kw_index$ids, collapse = "\\\n"), "\n")
 ```
 
-# Author index
+\newpage
+
+# Author Index {#author-index}
 
 ```{r}
+#| label: render-author-index
 #| results: asis
+
 author_index <- contributions %>%
   mutate(author = map(Authors, ~ parse_authors(.x)$name)) %>%
   select(Submission_ID, author) %>%
   unnest(author) %>%
+  mutate(author = str_squish(author)) %>%
+  distinct(Submission_ID, author) %>%
+  arrange(Submission_ID) %>%
   group_by(author) %>%
-  summarise(ids = paste0("[", Submission_ID, "](#", tolower(Submission_ID), ")", collapse = ", ")) %>%
+  summarise(ids = paste0("[", Submission_ID, "](#", tolower(Submission_ID), ")", collapse = ", "), .groups = "drop") %>%
   mutate(surname = word(author, -1)) %>%
-  arrange(surname, author, .locale = "en")
-cat(paste0(md_escape(author_index$author, italics = FALSE), " — ", author_index$ids, collapse = "\\\n"), "\n")
+  arrange(str_to_lower(surname), str_to_lower(author))
+
+if (knitr::is_html_output()) {
+  cat(paste0(strrep("\x60", 3), "{=html}\n"))
+  cat('<div class="boa-author-columns">\n')
+  for (i in seq_len(nrow(author_index))) {
+    a_nm <- html_esc(author_index$author[i])
+    sids <- str_extract_all(author_index$ids[i], "EF27-\\d+")[[1]]
+    links <- paste0('<a href="#', tolower(sids), '">', sids, '</a>', collapse = ", ")
+    cat(sprintf('<div class="boa-author-item">%s — %s</div>\n', a_nm, links))
+  }
+  cat('</div>\n')
+  cat(paste0("\n", strrep("\x60", 3), "\n"))
+} else {
+  cat(paste0(strrep("\x60", 3), "{=latex}\n\\begin{multicols}{2}\\raggedright\\small\n", strrep("\x60", 3), "\n\n"))
+  cat(paste0(md_escape(author_index$author, italics = FALSE), " — ", author_index$ids, collapse = "\\\n"), "\n\n")
+  cat(paste0(strrep("\x60", 3), "{=latex}\n\\end{multicols}\n", strrep("\x60", 3), "\n"))
+}
 ```
+
+```{r}
+#| label: html-search-js
+#| results: asis
+#| eval: !expr knitr::is_html_output()
+
+cat(paste0(strrep("\x60", 3), "{=html}\n"))
+cat('
+<script>
+(function() {
+  const input = document.getElementById("boaSearchInput");
+  if (!input) return;
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll(".boa-card").forEach(card => {
+      const hay = card.getAttribute("data-boa-search") || "";
+      card.style.display = (!q || hay.includes(q)) ? "" : "none";
+    });
+  });
+})();
+</script>
+')
+cat(paste0("\n", strrep("\x60", 3), "\n"))
+```
+
