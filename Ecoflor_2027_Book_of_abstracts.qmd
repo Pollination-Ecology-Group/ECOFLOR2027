@@ -194,7 +194,16 @@ html_abstract <- function(x) {
 {\small\color{ecomuted} Velká zoologická posluchárna (Great Zoological Lecture Hall, 2nd floor) \par}
 \vfill
 {\small\color{ecomuted} Organised in cooperation with the \textbf{Česká společnost pro ekologii (ČSPE)} and the \textbf{Asociación Española de Ecología Terrestre (AEET)} \par}
-\vspace{0.6cm}
+\vspace{0.55cm}
+\begin{minipage}[c]{4.2cm}
+  \centering
+  \includegraphics[height=1.95cm]{images/logos/cspe_logo.pdf}
+\end{minipage}\hspace{1.4cm}%
+\begin{minipage}[c]{4.8cm}
+  \centering
+  \includegraphics[height=1.55cm]{images/logos/AEET.png}
+\end{minipage}\par
+\vspace{0.35cm}
 \end{titlepage}
 
 \newpage
@@ -257,6 +266,12 @@ Welcome to **ECOFLOR 2027** in Prague! This volume contains all **2 plenary lect
 - **Host & Partner Institutions:** [Faculty of Science, Charles University](https://www.natur.cuni.cz/eng) (Přírodovědecká fakulta UK, Viničná 7, Praha 2), [Česká společnost pro ekologii](https://www.cspe.cz/) (ČSPE), and [Asociación Española de Ecología Terrestre](https://www.aeet.org/) (AEET).
 - **Scientific Evaluation Committee:** Jakub Štenc, Sailee Sakhalkar, Guillermo Uceda-Gómez, Anna E-Vojtkó.
 - **Workshops (Wednesday 3 February, 10:00–13:00):** *Workshop 1: Pollinators for Non-Entomologists* (Tadeáš Ryšan) · *Workshop 2: Basic Introduction to YOLO and Visual Analytical Tools* (Jakub Štenc).
+
+::: {.content-visible when-format="html"}
+::: {.ack-logos}
+[![](images/logos/cspe_logo.svg){fig-alt="Česká společnost pro ekologii (ČSPE)"}](https://www.cspe.cz/) [![](images/logos/AEET.png){fig-alt="Asociación Española de Ecología Terrestre (AEET)"}](https://www.aeet.org/)
+:::
+:::
 
 \newpage
 
