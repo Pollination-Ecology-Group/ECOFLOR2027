@@ -268,6 +268,8 @@ Welcome to **ECOFLOR 2027** in Prague! This volume contains all **2 plenary lect
 
 plenaries <- tibble(
   id = c("plenary-1", "plenary-2"),
+  photo_html = c("images/people/plenary_tropek_sq.jpg", "images/people/plenary_baldock_sq.jpg"),
+  photo_pdf  = c("images/people/plenary_tropek_circle.png", "images/people/plenary_baldock_circle.png"),
   badge = c("Opening Plenary Lecture · Wednesday 3 February · 17:00–18:00",
             "Evening Plenary Lecture · Thursday 4 February · 18:00–19:00"),
   speaker = c("doc. Robert Tropek", "Dr Katherine Baldock"),
@@ -288,25 +290,48 @@ if (knitr::is_html_output()) {
     hay <- tolower(paste(pl$speaker, pl$title, pl$affil, pl$body))
     cat(sprintf('
 <article class="boa-card is-plenary" id="%s" data-boa-search="%s">
-  <div class="boa-meta-row">
-    <span class="boa-pill pill-amber">🎤 %s</span>
+  <div class="boa-plenary-header">
+    <img src="%s" alt="Portrait of %s" width="136" height="136" loading="lazy" class="boa-plenary-photo">
+    <div class="boa-plenary-info">
+      <div class="boa-meta-row">
+        <span class="boa-pill pill-amber">🎤 %s</span>
+      </div>
+      <h3>%s</h3>
+      <div class="boa-authors"><u><strong>%s</strong></u></div>
+      <div class="boa-affils">%s</div>
+    </div>
   </div>
-  <h3>%s</h3>
-  <div class="boa-authors"><u><strong>%s</strong></u></div>
-  <div class="boa-affils">%s</div>
   <div class="boa-abstract"><p>%s</p></div>
 </article>
-', pl$id, html_esc(hay), html_esc(pl$badge), html_esc(pl$title), html_esc(pl$speaker), html_esc(pl$affil), html_esc(pl$body)))
+', pl$id, html_esc(hay), html_esc(pl$photo_html), html_esc(pl$speaker),
+   html_esc(pl$badge), html_esc(pl$title), html_esc(pl$speaker), html_esc(pl$affil), html_esc(pl$body)))
   }
   cat(paste0("\n", strrep("\x60", 3), "\n"))
 } else {
   for (i in seq_len(nrow(plenaries))) {
     pl <- plenaries[i, ]
-    cat("\\needspace{9\\baselineskip}\n\n")
-    cat("### ", md_escape(pl$title), " {#", pl$id, "}\n\n", sep = "")
-    cat(paste0("\x60{\\small\\sffamily\\bfseries\\color{ecoamber} ", pl$badge, "}\x60{=latex}\n\n"))
-    cat("[", md_escape(pl$speaker, italics = FALSE), "]{.underline}\n\n", sep = "")
-    cat("::: {.small}\n", md_escape(pl$affil, italics = FALSE), "\n:::\n\n", sep = "")
+    cat(paste0(strrep("\x60", 3), "{=latex}\n"))
+    cat(sprintf(
+"\\needspace{12\\baselineskip}
+\\hypertarget{%s}{}
+\\noindent
+\\begin{minipage}[c]{2.75cm}
+  \\includegraphics[width=2.75cm]{%s}
+\\end{minipage}\\hspace{0.55cm}%%
+\\begin{minipage}[c]{14.0cm}
+  \\raggedright
+  {\\rmfamily\\large\\bfseries\\color{ecodark} %s\\par}\\vspace{3pt}
+  {\\small\\sffamily\\bfseries\\color{ecoamber} %s\\par}\\vspace{3pt}
+  {\\normalsize \\uline{%s}\\par}\\vspace{2pt}
+  {\\small\\color{ecomuted} %s\\par}
+\\end{minipage}
+\\par\\vspace{7pt}
+", pl$id, pl$photo_pdf,
+   str_replace_all(pl$title, fixed("&"), "\\&"),
+   str_replace_all(pl$badge, fixed("·"), "\\textperiodcentered{}"),
+   str_replace_all(pl$speaker, fixed("&"), "\\&"),
+   str_replace_all(pl$affil, fixed("&"), "\\&")))
+    cat(paste0(strrep("\x60", 3), "\n\n"))
     cat(md_escape(pl$body), "\n\n---\n\n", sep = "")
   }
 }

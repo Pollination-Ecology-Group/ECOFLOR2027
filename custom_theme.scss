@@ -1600,6 +1600,48 @@ table.prog-poster-table {
     background: linear-gradient(180deg, #FFFDF7 0%, #FFFFFF 35%);
   }
 
+  .boa-plenary-header {
+    display: flex;
+    align-items: center;
+    gap: 1.45rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid #F0E6CC;
+
+    @media (max-width: 600px) {
+      flex-direction: column;
+      text-align: center;
+
+      h3 {
+        text-align: center !important;
+      }
+      .boa-meta-row {
+        justify-content: center;
+      }
+    }
+  }
+
+  .boa-plenary-photo {
+    width: 136px;
+    height: 136px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3.5px solid $amber;
+    box-shadow: 0 6px 18px rgba(196, 137, 32, 0.22);
+  }
+
+  .boa-plenary-info {
+    flex: 1;
+    min-width: 0;
+
+    .boa-affils {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+  }
+
   .boa-meta-row {
     display: flex;
     flex-wrap: wrap;
@@ -1720,9 +1762,26 @@ table.prog-poster-table {
 }
 
 .prog-talk-title a:hover,
-.prog-poster-table td a:hover {
+.prog-poster-table td a:hover,
+.prog-plenary-strip-inner a:hover {
   color: $teal-dark !important;
   text-decoration: underline !important;
+}
+
+.prog-plenary-strip-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+
+  .prog-plenary-avatar {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid $amber;
+    box-shadow: 0 3px 10px rgba(196, 137, 32, 0.22);
+  }
 }
 
 
