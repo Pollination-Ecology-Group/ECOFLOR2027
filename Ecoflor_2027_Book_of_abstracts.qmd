@@ -25,19 +25,21 @@ format:
     include-in-header:
       text: |
         \usepackage{fontspec}
-        \setmainfont{Inter}[
+        \setmainfont{SourceSerif4}[
           Path = fonts/,
           Extension = .ttf,
           Ligatures = TeX,
+          RawFeature = -calt,
           UprightFont = *-Regular,
           BoldFont = *-Bold,
-          ItalicFont = *-Italic,
-          BoldItalicFont = *-BoldItalic
+          ItalicFont = *-It,
+          BoldItalicFont = *-BoldIt
         ]
         \setsansfont{Inter}[
           Path = fonts/,
           Extension = .ttf,
           Ligatures = TeX,
+          RawFeature = -calt,
           UprightFont = *-Regular,
           BoldFont = *-Bold,
           ItalicFont = *-Italic,
@@ -47,6 +49,7 @@ format:
           Path = fonts/,
           Extension = .ttf,
           Ligatures = TeX,
+          RawFeature = -calt,
           UprightFont = *-Regular,
           BoldFont = *-Bold
         ]
@@ -70,7 +73,7 @@ format:
         \definecolor{ecomuted}{HTML}{5A6E6E}
         \sectionfont{\headingfont\color{ecoteal}\bfseries}
         \subsectionfont{\headingfont\color{ecopurpledark}\bfseries}
-        \subsubsectionfont{\headingfont\color{ecodark}\bfseries}
+        \subsubsectionfont{\rmfamily\large\color{ecodark}\bfseries}
         \pagestyle{fancy}
         \fancyhf{}
         \renewcommand{\headrulewidth}{0.4pt}
@@ -299,7 +302,7 @@ if (knitr::is_html_output()) {
     pl <- plenaries[i, ]
     cat("\\needspace{9\\baselineskip}\n\n")
     cat("### ", md_escape(pl$title), " {#", pl$id, "}\n\n", sep = "")
-    cat("[", md_escape(pl$badge, italics = FALSE), "]{.smallcaps}\n\n", sep = "")
+    cat(paste0("\x60{\\small\\sffamily\\bfseries\\color{ecoamber} ", pl$badge, "}\x60{=latex}\n\n"))
     cat("[", md_escape(pl$speaker, italics = FALSE), "]{.underline}\n\n", sep = "")
     cat("::: {.small}\n", md_escape(pl$affil, italics = FALSE), "\n:::\n\n", sep = "")
     cat(md_escape(pl$body), "\n\n---\n\n", sep = "")
@@ -315,10 +318,11 @@ if (knitr::is_html_output()) {
 #| label: render-orals
 #| results: asis
 
-render_pdf_entry <- function(row, badge_text) {
+render_pdf_entry <- function(row, badge_text, badge_color = "ecoteal") {
   cat("\\needspace{9\\baselineskip}\n\n")
   cat("### ", md_escape(row$Title), " {#", tolower(row$Submission_ID), "}\n\n", sep = "")
-  cat("[", md_escape(badge_text, italics = FALSE), " · ", row$Submission_ID, "]{.smallcaps}\n\n", sep = "")
+  cat(paste0("\x60{\\small\\sffamily\\bfseries\\color{", badge_color, "} ", badge_text,
+             " \\color{ecomuted}\\mdseries \\textperiodcentered{} ", row$Submission_ID, "}\x60{=latex}\n\n"))
   cat(format_authors(row$Authors, row$Presenter), "\n\n", sep = "")
   cat("::: {.small}\n", format_affiliations(row$Affiliations), "\n:::\n\n", sep = "")
   cat(format_abstract(row$Abstract), "\n\n", sep = "")
@@ -372,8 +376,9 @@ for (sid in sort(unique(orals$Session_ID))) {
     cat("*", md_escape(win_str, italics = FALSE), "*\n\n", sep = "")
     for (i in seq_len(nrow(sess))) {
       r <- sess[i, ]
-      lbl <- paste0(r$Time_range, " · ", if (r$Final_format == "Rising Star") "Rising Stars talk (20 min)" else "Oral talk (12 min)")
-      render_pdf_entry(r, lbl)
+      is_rs <- r$Final_format == "Rising Star"
+      lbl <- paste0(r$Time_range, " \\textperiodcentered{} ", if (is_rs) "Rising Stars talk (20 min)" else "Oral talk (12 min)")
+      render_pdf_entry(r, lbl, if (is_rs) "ecopurpledark" else "ecoteal")
     }
   }
 }
@@ -399,7 +404,7 @@ if (knitr::is_html_output()) {
   cat("*Thursday 4 & Friday 5 February 2027 · Morning (10:15–10:45) & Afternoon (15:35–16:30 / 15:30–16:30) Poster Sessions · All 30 posters presented together*\n\n")
   for (i in seq_len(nrow(posters))) {
     p <- posters[i, ]
-    render_pdf_entry(p, paste0("Poster ", p$Poster_no))
+    render_pdf_entry(p, paste0("Poster ", p$Poster_no), "ecoamber")
   }
 }
 ```

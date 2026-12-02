@@ -29,6 +29,7 @@ format:
           Path = fonts/,
           Extension = .ttf,
           Ligatures = TeX,
+          RawFeature = -calt,
           UprightFont = *-Regular,
           BoldFont = *-Bold,
           ItalicFont = *-Italic,
@@ -38,6 +39,7 @@ format:
           Path = fonts/,
           Extension = .ttf,
           Ligatures = TeX,
+          RawFeature = -calt,
           UprightFont = *-Regular,
           BoldFont = *-Bold,
           ItalicFont = *-Italic,
@@ -47,6 +49,7 @@ format:
           Path = fonts/,
           Extension = .ttf,
           Ligatures = TeX,
+          RawFeature = -calt,
           UprightFont = *-Regular,
           BoldFont = *-Bold
         ]

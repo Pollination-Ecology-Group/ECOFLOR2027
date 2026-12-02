@@ -1,6 +1,6 @@
 /*-- scss:defaults --*/
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Outfit:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Outfit:wght@400;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap');
 
 // Vertical spacing between blocks of text
 $smallMargin: 5px;
@@ -48,6 +48,7 @@ $body-color:       $dark;
 $backgroundColor:  $off-white;
 
 $mainFont:         "Inter", sans-serif !default;
+$serifFont:        "Source Serif 4", Georgia, Cambria, "Times New Roman", serif !default;
 $mainFontSize:     12pt;
 $body-line-height: 1.6;
 
@@ -1574,8 +1575,9 @@ table.prog-poster-table {
   border: 1px solid #DCEAEA;
   border-top: 4px solid $teal;
   border-radius: 14px;
-  padding: 1.35rem 1.6rem;
-  margin: 1.1rem 0;
+  padding: 1.45rem 1.75rem;
+  max-width: 880px;
+  margin: 1.15rem auto;
   box-shadow: 0 4px 16px rgba(26, 43, 43, 0.05);
   scroll-margin-top: 5.5rem;
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
@@ -1634,40 +1636,75 @@ table.prog-poster-table {
   }
 
   h3 {
+    font-family: $serifFont !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.005em !important;
     text-align: left !important;
-    font-size: 1.22rem !important;
+    font-size: 1.28rem !important;
     color: $dark !important;
     margin: 0.2rem 0 0.55rem 0 !important;
-    line-height: 1.32 !important;
+    line-height: 1.35 !important;
     text-wrap: balance;
+    font-size-adjust: from-font;
   }
 
   .boa-authors {
-    font-size: 0.96rem;
+    font-family: $serifFont;
+    font-size: 1rem;
     color: $dark;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.38rem;
+    font-size-adjust: from-font;
+
+    u {
+      text-underline-offset: 0.2em;
+      text-decoration-thickness: 1.5px;
+    }
   }
 
   .boa-affils {
-    font-size: 0.82rem;
+    font-family: $serifFont;
+    font-size: 0.86rem;
     color: $mid-grey;
-    line-height: 1.45;
-    margin-bottom: 0.85rem;
+    line-height: 1.48;
+    margin-bottom: 0.9rem;
     padding-bottom: 0.65rem;
     border-bottom: 1px solid #EEF4F4;
+    font-size-adjust: from-font;
   }
 
   .boa-abstract {
-    font-size: 0.95rem;
-    line-height: 1.65;
+    font-family: $serifFont;
+    font-size: 1.03rem;
+    line-height: 1.68;
     color: $dark;
     text-align: justify;
+    hyphens: auto;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+    font-size-adjust: from-font;
+
+    p:last-child {
+      margin-bottom: 0;
+    }
   }
 
   .boa-keywords {
-    margin-top: 0.75rem;
-    font-size: 0.83rem;
+    font-family: $serifFont;
+    margin-top: 0.8rem;
+    font-size: 0.88rem;
     color: $teal-dark;
+    font-size-adjust: from-font;
+  }
+}
+
+@supports not (font-size-adjust: from-font) {
+  .boa-card h3 {
+    font-size: 1.26rem !important;
+    line-height: 1.35 !important;
+  }
+  .boa-card .boa-abstract {
+    font-size: 1.02rem;
+    line-height: 1.68;
   }
 }
 
