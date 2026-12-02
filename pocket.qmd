@@ -1,0 +1,799 @@
+---
+title: "ECOFLOR 2027 · Pocket Guide"
+title-block-banner: false
+search: false
+toc: false
+page-layout: custom
+format:
+  html:
+    theme: [cosmo, custom_theme.scss]
+    include-in-header:
+      text: |
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="theme-color" content="#2A8A8A">
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("R/ecoflor_submissions.R")
+
+sessions <- read_sessions()
+contributions <- read_contributions()
+
+orals <- contributions %>%
+  filter(Final_format %in% TALK_FORMATS) %>%
+  add_talk_times()
+
+posters <- contributions %>%
+  filter(Final_format == "Poster") %>%
+  arrange(Order, Submission_ID) %>%
+  mutate(Poster_no = sprintf("P%02d", row_number()))
+
+session_window <- c(
+  "1" = "09:00–10:15",
+  "2" = "10:45–12:35",
+  "3" = "14:05–15:35",
+  "4" = "16:30–18:00",
+  "5" = "08:45–10:15",
+  "6" = "10:45–12:30",
+  "7" = "14:00–15:30",
+  "8" = "16:30–18:00"
+)
+
+html_esc <- function(x) {
+  x <- ifelse(is.na(x), "", as.character(x))
+  x <- str_replace_all(x, "&", "&amp;")
+  x <- str_replace_all(x, "<", "&lt;")
+  x <- str_replace_all(x, ">", "&gt;")
+  x <- str_replace_all(x, "\"", "&quot;")
+  x
+}
+
+html_sci <- function(x) {
+  x <- ifelse(is.na(x), "", as.character(x))
+  x <- str_replace_all(x, "_([^_]+)_", function(m) {
+    inner <- str_trim(str_sub(m, 2, -2))
+    ifelse(inner == "", "", paste0("ITSTARTX99X", inner, "ITENDX99X"))
+  })
+  x <- str_replace_all(x, "([[:alnum:]])ITSTARTX99X", "\\1 ITSTARTX99X")
+  x <- str_replace_all(x, "ITENDX99X([[:alnum:]])", "ITENDX99X \\1")
+  escaped <- html_esc(x)
+  escaped <- str_replace_all(escaped, fixed("ITSTARTX99X"), "<em>")
+  str_replace_all(escaped, fixed("ITENDX99X"), "</em>")
+}
+
+html_authors <- function(x, presenter = "") {
+  a <- parse_authors(x)
+  if (!any(a$presenting)) a$presenting <- str_to_lower(a$name) == str_to_lower(presenter)
+  nm <- html_esc(a$name)
+  nm <- ifelse(a$presenting, paste0("<u><strong>", nm, "</strong></u>"), nm)
+  sup <- ifelse(a$affils == "" | a$affils == "0", "", paste0("<sup>", html_esc(a$affils), "</sup>"))
+  paste0(nm, sup, collapse = ", ")
+}
+
+html_affils <- function(x) {
+  lines <- str_split(x, "\n")[[1]] %>% str_trim() %>% discard(~ .x == "")
+  m <- str_match(lines, "^(\\d+)\\s*[.)]?\\s*(.*)$")
+  num <- ifelse(is.na(m[, 2]), "", paste0("<sup>", html_esc(m[, 2]), "</sup> "))
+  txt <- ifelse(is.na(m[, 3]), html_esc(lines), html_esc(m[, 3]))
+  paste0(num, txt, collapse = "<br>")
+}
+
+html_abstract <- function(x) {
+  paras <- str_split(x, "\n\\s*\n")[[1]] %>% str_squish() %>% discard(~ .x == "")
+  paste0("<p>", map_chr(paras, html_sci), "</p>", collapse = "\n")
+}
+```
+
+```{r}
+#| label: render-pocket-app
+#| results: asis
+
+cat(paste0(strrep("\x60", 3), "{=html}\n"))
+
+cat('
+<style>
+  #title-block-header, .quarto-announcement { display: none !important; }
+</style>
+
+<div class="pk-shell" id="pkShell">
+
+  <!-- COMPACT MOBILE HEADER -->
+  <header class="pk-header">
+    <div class="pk-header-top">
+      <img src="images/logos/logo2027.png" alt="ECOFLOR 2027 logo" width="48" height="50" class="pk-logo">
+      <div class="pk-brand">
+        <span class="pk-eyebrow">3–6 Feb 2027 · Viničná 7 (2nd floor)</span>
+        <h1>ECOFLOR 2027 Pocket Guide</h1>
+      </div>
+      <a href="https://maps.google.com/?q=Vini%C4%8Dn%C3%A1+7,+128+00+Praha+2" target="_blank" rel="noopener noreferrer" class="pk-map-chip" aria-label="Open Viničná 7 in Google Maps">📍 Map</a>
+    </div>
+
+    <div class="pk-now-banner" id="pkNowBanner" role="status" aria-live="polite">
+      📅 <strong>3–6 Feb 2027 · Praha</strong> — Tap any talk or poster for its full abstract, or tap <strong>☆</strong> to save to your schedule.
+    </div>
+
+    <search class="pk-search-wrap">
+      <input type="search" id="pkSearchInput" placeholder="🔍 Search speaker, title, abstract, species, poster P01..." aria-label="Search talks, posters, abstracts, and speakers">
+      <button type="button" id="pkClearSearch" class="pk-clear-btn" hidden aria-label="Clear search">✕</button>
+    </search>
+    <div id="pkSearchStatus" class="pk-search-status" hidden></div>
+  </header>
+
+  <!-- =====================================================================
+       VIEW 1: SCHEDULE (WED–SAT + INLINE EXPANDABLE ABSTRACTS)
+       ===================================================================== -->
+  <section class="pk-view is-active" id="pk-view-schedule" aria-label="Conference Schedule">
+    <div class="pk-day-bar" role="tablist" aria-label="Filter schedule by day">
+      <button type="button" class="pk-day-pill active" data-pk-day="all">All Days</button>
+      <button type="button" class="pk-day-pill" data-pk-day="wed">Wed 3</button>
+      <button type="button" class="pk-day-pill" data-pk-day="thu">Thu 4</button>
+      <button type="button" class="pk-day-pill" data-pk-day="fri">Fri 5</button>
+      <button type="button" class="pk-day-pill" data-pk-day="sat">Sat 6</button>
+      <button type="button" class="pk-expand-btn" id="pkToggleAllSchedule" aria-expanded="false">Expand abstracts</button>
+    </div>
+')
+
+emit_pk_strip <- function(day_code, iso_start, iso_end, time_lbl, html_body, cls = "") {
+  cat(sprintf('
+    <div class="pk-strip %s" data-pk-day-item="%s" data-start="%s" data-end="%s">
+      <div class="pk-strip-time">%s</div>
+      <div class="pk-strip-body">%s</div>
+    </div>
+', cls, day_code, iso_start, iso_end, html_esc(time_lbl), html_body))
+}
+
+emit_pk_plenary <- function(day_code, iso_start, iso_end, time_lbl, id, photo, badge, speaker, affil, title, body) {
+  hay <- tolower(paste(id, speaker, title, affil, body, "plenary"))
+  cat(sprintf('
+    <details class="pk-item is-plenary" id="%s" data-pk-id="%s" data-pk-kind="plenary" data-pk-day-item="%s" data-start="%s" data-end="%s" data-pk-search="%s">
+      <summary class="pk-summary">
+        <div class="pk-sum-main">
+          <div class="pk-sum-top">
+            <span class="pk-time">%s</span>
+            <span class="pk-badge badge-amber">🎤 %s</span>
+          </div>
+          <div class="pk-title">%s</div>
+          <div class="pk-speaker-row">
+            <img src="%s" alt="Portrait of %s" width="32" height="32" loading="lazy" class="pk-mini-avatar">
+            <span><strong>%s</strong></span>
+          </div>
+        </div>
+        <button type="button" class="pk-star-btn" data-star-id="%s" aria-label="Save %s to My Schedule" aria-pressed="false">☆</button>
+      </summary>
+      <div class="pk-details-body">
+        <div class="pk-affils">%s</div>
+        <div class="pk-abstract"><p>%s</p></div>
+      </div>
+    </details>
+', id, id, day_code, iso_start, iso_end, html_esc(hay),
+   html_esc(time_lbl), html_esc(badge), html_esc(title),
+   html_esc(photo), html_esc(speaker), html_esc(speaker),
+   id, html_esc(speaker), html_esc(affil), html_esc(body)))
+}
+
+emit_pk_session <- function(sid, day_code, date_iso) {
+  sec <- sessions %>% filter(Session_ID == sid)
+  talks <- orals %>% filter(Session_ID == sid)
+  win <- session_window[[as.character(sid)]]
+  chair_str <- if (!is.na(sec$Chair[1]) && sec$Chair[1] != "") paste0(" · Chair: ", html_esc(sec$Chair[1])) else ""
+
+  cat(sprintf('
+    <div class="pk-session-group" data-pk-day-item="%s" id="pk-session-%d">
+      <div class="pk-session-hdr">
+        <div class="pk-session-kicker">%s · Session %d · %d talks%s</div>
+        <h2>%s</h2>
+      </div>
+', day_code, sid, html_esc(win), sid, nrow(talks), chair_str, html_esc(sec$Session_Name[1])))
+
+  for (i in seq_len(nrow(talks))) {
+    t <- talks[i, ]
+    aid <- tolower(t$Submission_ID)
+    is_rs <- t$Final_format == "Rising Star"
+    is_stu <- isTRUE(t$Student)
+    kw <- keywords_of(t)
+    hay <- tolower(paste(t$Submission_ID, t$Presenter, t$Authors, t$Title, t$Country, t$Affiliations, t$Abstract, paste(kw, collapse = " "), sec$Session_Name[1]))
+    rs_badge <- if (is_rs) '<span class="pk-badge badge-purple">🌟 Rising Star · 20m</span>' else ""
+    stu_badge <- if (is_stu) '<span class="pk-badge badge-stu">🎓 Student</span>' else ""
+    kw_html <- if (length(kw)) paste0('<div class="pk-keywords"><strong>Keywords:</strong> ', html_esc(paste(kw, collapse = " · ")), '</div>') else ""
+    iso_s <- paste0(date_iso, "T", t$Time, ":00+01:00")
+    iso_e <- paste0(date_iso, "T", t$End_time, ":00+01:00")
+
+    cat(sprintf('
+      <details class="pk-item%s" id="%s" data-pk-id="%s" data-pk-kind="talk" data-pk-day-item="%s" data-start="%s" data-end="%s" data-pk-search="%s">
+        <summary class="pk-summary">
+          <div class="pk-sum-main">
+            <div class="pk-sum-top">
+              <span class="pk-time">%s</span>
+              %s%s
+              <span class="pk-id-tag">%s</span>
+            </div>
+            <div class="pk-title">%s</div>
+            <div class="pk-speaker"><strong>%s</strong> <span class="pk-country">· %s</span></div>
+          </div>
+          <button type="button" class="pk-star-btn" data-star-id="%s" aria-label="Save %s (%s) to My Schedule" aria-pressed="false">☆</button>
+        </summary>
+        <div class="pk-details-body">
+          <div class="pk-authors">%s</div>
+          <div class="pk-affils">%s</div>
+          <div class="pk-abstract">%s</div>
+          %s
+        </div>
+      </details>
+', if (is_rs) " is-rising" else "", aid, aid, day_code, iso_s, iso_e, html_esc(hay),
+   html_esc(t$Time_range), rs_badge, stu_badge, html_esc(t$Submission_ID),
+   html_sci(t$Title), html_esc(t$Presenter), html_esc(t$Country),
+   aid, html_esc(t$Presenter), html_esc(t$Submission_ID),
+   html_authors(t$Authors, t$Presenter), html_affils(t$Affiliations),
+   html_abstract(t$Abstract), kw_html))
+  }
+
+  cat('    </div>\n')
+}
+
+# ── WEDNESDAY 3 FEB ──
+cat('<div class="pk-day-heading" data-pk-day-item="wed">Wednesday 3 February 2027</div>\n')
+emit_pk_strip("wed", "2027-02-03T09:30:00+01:00", "2027-02-03T10:00:00+01:00", "09:30–10:00", "📝 <strong>Morning Registration</strong> <em>(for workshop participants)</em>")
+emit_pk_strip("wed", "2027-02-03T10:00:00+01:00", "2027-02-03T13:00:00+01:00", "10:00–13:00", "🔬 <strong>Parallel Workshops:</strong><br>• <strong>W1:</strong> <em>Pollinators for Non-Entomologists</em> (Tadeáš Ryšan)<br>• <strong>W2:</strong> <em>YOLO &amp; Visual Analytical Tools</em> (Jakub Štenc)")
+emit_pk_strip("wed", "2027-02-03T13:00:00+01:00", "2027-02-03T14:00:00+01:00", "13:00–14:00", "🍲 <strong>Lunch Break</strong> &amp; 📝 <strong>Main Registration</strong> <button type=\"button\" class=\"pk-inline-jump\" data-jump-tab=\"eat\">Lunch spots →</button>")
+emit_pk_strip("wed", "2027-02-03T14:00:00+01:00", "2027-02-03T16:30:00+01:00", "14:00–16:30", "💼 <strong>Networking &amp; Mentoring Session</strong> <em>(+ Registration &amp; Poster mounting)</em>")
+emit_pk_strip("wed", "2027-02-03T16:30:00+01:00", "2027-02-03T17:00:00+01:00", "16:30–17:00", "🎉 <strong>Opening Ceremony &amp; Welcome</strong> <em>(Velká zoologická posluchárna, 2nd floor)</em>", "is-ceremony")
+emit_pk_plenary(
+  "wed", "2027-02-03T17:00:00+01:00", "2027-02-03T18:00:00+01:00", "17:00–18:00", "plenary-1",
+  "images/people/plenary_tropek_sq.jpg", "Opening Plenary", "doc. Robert Tropek",
+  "Department of Ecology, Faculty of Science, Charles University, Prague & Institute of Entomology, Biology Centre CAS, České Budějovice",
+  "Geographic patterns in plant–pollinator interactions: from mountain slopes to the globe",
+  "Robert Tropek is an associate professor and head of the Insect Community Ecology Research Group based at the Faculty of Science, Charles University, and the Institute of Entomology, Biology Centre of the Czech Academy of Sciences. His research focuses on insect diversity, community ecology and conservation in both natural and human-modified habitats, with butterflies and moths as the main focal groups. In plant–pollinator interactions, he is particularly interested in the trade-offs between specialisation and generalisation across scales, from fine details of particular systems to broad geographic patterns and their drivers. In his opening plenary talk, he explores how plant–pollinator communities and their interactions change across geographic gradients, moving from elevational gradients on Mount Cameroon and in the Krkonoše Mountains to a global synthesis of more than 3,400 pollination networks, asking whether plant and pollinator diversity, floral traits, and interaction specialisation follow general geographic rules."
+)
+emit_pk_strip("wed", "2027-02-03T18:00:00+01:00", "2027-02-03T20:30:00+01:00", "18:00–20:30", "🍻 <strong>Welcome Meet &amp; Greet</strong>", "is-ceremony")
+
+# ── THURSDAY 4 FEB ──
+cat('<div class="pk-day-heading" data-pk-day-item="thu">Thursday 4 February 2027</div>\n')
+emit_pk_strip("thu", "2027-02-04T08:30:00+01:00", "2027-02-04T09:00:00+01:00", "08:30–09:00", "📝 <strong>Registration &amp; Poster Mounting</strong>")
+emit_pk_session(1, "thu", "2027-02-04")
+emit_pk_strip("thu", "2027-02-04T10:15:00+01:00", "2027-02-04T10:45:00+01:00", "10:15–10:45", "☕ <strong>Morning Coffee + Poster Session</strong> <em>(30m · P01–P30)</em> <button type=\"button\" class=\"pk-inline-jump\" data-jump-tab=\"posters\">Browse 30 posters →</button>", "is-poster-strip")
+emit_pk_session(2, "thu", "2027-02-04")
+emit_pk_strip("thu", "2027-02-04T12:35:00+01:00", "2027-02-04T14:05:00+01:00", "12:35–14:05", "🍲 <strong>Lunch Break</strong> <em>(1h 30m)</em> <button type=\"button\" class=\"pk-inline-jump\" data-jump-tab=\"eat\">9 nearby lunch spots →</button>")
+emit_pk_session(3, "thu", "2027-02-04")
+emit_pk_strip("thu", "2027-02-04T15:35:00+01:00", "2027-02-04T16:30:00+01:00", "15:35–16:30", "☕ <strong>Afternoon Coffee + Poster Session</strong> <em>(55m · P01–P30)</em> <button type=\"button\" class=\"pk-inline-jump\" data-jump-tab=\"posters\">Browse 30 posters →</button>", "is-poster-strip")
+emit_pk_session(4, "thu", "2027-02-04")
+emit_pk_plenary(
+  "thu", "2027-02-04T18:00:00+01:00", "2027-02-04T19:00:00+01:00", "18:00–19:00", "plenary-2",
+  "images/people/plenary_baldock_sq.jpg", "Evening Plenary", "Dr Katherine Baldock",
+  "School of Geography and Natural Sciences, Northumbria University, Newcastle upon Tyne, United Kingdom",
+  "Managing urban greenspaces for pollinators and people: a network approach",
+  "Katherine Baldock is an associate professor in the School of Geography and Natural Sciences at Northumbria University, Newcastle upon Tyne, UK. Her research focuses on plant–pollinator interactions at a community level, applying an ecological network approach to understand how anthropogenic activities affect plant and pollinator communities across urban, agricultural, and natural landscapes. Drawing on research from the UK Urban Pollinators Project across urban allotments, gardens, parks, and greenspaces, as well as policy and practitioner partnerships, her plenary lecture examines how network approaches can guide practical urban greenspace management that supports both pollinator biodiversity and human wellbeing."
+)
+emit_pk_strip("thu", "2027-02-04T20:00:00+01:00", "2027-02-04T23:00:00+01:00", "20:00–late", "🍻 <strong>Conference Dinner</strong>", "is-ceremony")
+
+# ── FRIDAY 5 FEB ──
+cat('<div class="pk-day-heading" data-pk-day-item="fri">Friday 5 February 2027</div>\n')
+emit_pk_session(5, "fri", "2027-02-05")
+emit_pk_strip("fri", "2027-02-05T10:15:00+01:00", "2027-02-05T10:45:00+01:00", "10:15–10:45", "☕ <strong>Morning Coffee + Poster Session</strong> <em>(30m · P01–P30)</em> <button type=\"button\" class=\"pk-inline-jump\" data-jump-tab=\"posters\">Browse 30 posters →</button>", "is-poster-strip")
+emit_pk_session(6, "fri", "2027-02-05")
+emit_pk_strip("fri", "2027-02-05T12:30:00+01:00", "2027-02-05T14:00:00+01:00", "12:30–14:00", "🍲 <strong>Lunch Break</strong> <em>(1h 30m)</em> <button type=\"button\" class=\"pk-inline-jump\" data-jump-tab=\"eat\">9 nearby lunch spots →</button>")
+emit_pk_session(7, "fri", "2027-02-05")
+emit_pk_strip("fri", "2027-02-05T15:30:00+01:00", "2027-02-05T16:30:00+01:00", "15:30–16:30", "☕ <strong>Afternoon Coffee + Poster Session</strong> <em>(60m · P01–P30)</em> <button type=\"button\" class=\"pk-inline-jump\" data-jump-tab=\"posters\">Browse 30 posters →</button>", "is-poster-strip")
+emit_pk_session(8, "fri", "2027-02-05")
+emit_pk_strip("fri", "2027-02-05T18:00:00+01:00", "2027-02-05T18:40:00+01:00", "18:00–18:40", "🗳️ <strong>ECOFLOR Working Group General Assembly</strong> <em>(40 min)</em>", "is-ceremony")
+emit_pk_strip("fri", "2027-02-05T18:40:00+01:00", "2027-02-05T19:05:00+01:00", "18:40–19:05", "🏆 <strong>Best Student Oral &amp; Poster Awards &amp; Closing Ceremony</strong>", "is-ceremony")
+
+# ── SATURDAY 6 FEB ──
+cat('<div class="pk-day-heading" data-pk-day-item="sat">Saturday 6 February 2027 · Excursions</div>\n')
+emit_pk_strip("sat", "2027-02-06T08:30:00+01:00", "2027-02-06T16:30:00+01:00", "08:30–16:30", "🦬 <strong>Excursion 1 — Milovice Nature Reserve:</strong> European Bison (<em>Bison bonasus</em>), Exmoor Ponies &amp; Tauros cattle in a rewilded steppe landscape (~40 km east of Prague; train from Praha hl. n., ~10 EUR).")
+emit_pk_strip("sat", "2027-02-06T10:00:00+01:00", "2027-02-06T14:00:00+01:00", "10:00–14:00", "🏰 <strong>Excursion 2 — Historical Prague Guided Walk:</strong> Architectural highlights, historic university grounds &amp; Old/New Town streets with a local guide.")
+
+cat('  </section>\n')
+
+# =====================================================================
+# VIEW 2: POSTERS (P01–P30 WITH INLINE ABSTRACTS)
+# =====================================================================
+cat('
+  <section class="pk-view" id="pk-view-posters" hidden aria-label="Poster Presentations">
+    <div class="pk-info-banner">
+      <div><strong>🖼️ All ', nrow(posters), ' Posters (P01–P', sprintf("%02d", nrow(posters)), ')</strong> · A0 vertical · Displayed Wed–Fri.<br>Dedicated sessions: <strong>Thu &amp; Fri 10:15–10:45</strong> &amp; <strong>15:35–16:30 / 15:30–16:30</strong>.</div>
+      <button type="button" class="pk-expand-btn" id="pkToggleAllPosters" aria-expanded="false">Expand abstracts</button>
+    </div>
+', sep = "")
+
+for (i in seq_len(nrow(posters))) {
+  p <- posters[i, ]
+  aid <- paste0("poster-", tolower(p$Submission_ID))
+  star_key <- tolower(p$Submission_ID)
+  is_stu <- isTRUE(p$Student)
+  kw <- keywords_of(p)
+  hay <- tolower(paste(p$Poster_no, p$Submission_ID, p$Presenter, p$Authors, p$Title, p$Country, p$Affiliations, p$Abstract, paste(kw, collapse = " ")))
+  stu_badge <- if (is_stu) '<span class="pk-badge badge-stu">🎓 Student</span>' else ""
+  kw_html <- if (length(kw)) paste0('<div class="pk-keywords"><strong>Keywords:</strong> ', html_esc(paste(kw, collapse = " · ")), '</div>') else ""
+
+  cat(sprintf('
+    <details class="pk-item is-poster" id="%s" data-pk-id="%s" data-pk-board="%s" data-pk-kind="poster" data-pk-search="%s">
+      <summary class="pk-summary">
+        <div class="pk-sum-main">
+          <div class="pk-sum-top">
+            <span class="pk-board-pill">%s</span>
+            %s
+            <span class="pk-id-tag">%s</span>
+          </div>
+          <div class="pk-title">%s</div>
+          <div class="pk-speaker"><strong>%s</strong> <span class="pk-country">· %s</span></div>
+        </div>
+        <button type="button" class="pk-star-btn" data-star-id="%s" aria-label="Save Poster %s (%s) to My Schedule" aria-pressed="false">☆</button>
+      </summary>
+      <div class="pk-details-body">
+        <div class="pk-authors">%s</div>
+        <div class="pk-affils">%s</div>
+        <div class="pk-abstract">%s</div>
+        %s
+      </div>
+    </details>
+', aid, star_key, html_esc(p$Poster_no), html_esc(hay),
+   html_esc(p$Poster_no), stu_badge, html_esc(p$Submission_ID),
+   html_sci(p$Title), html_esc(p$Presenter), html_esc(p$Country),
+   star_key, html_esc(p$Poster_no), html_esc(p$Presenter),
+   html_authors(p$Authors, p$Presenter), html_affils(p$Affiliations),
+   html_abstract(p$Abstract), kw_html))
+}
+
+cat('  </section>\n')
+
+# =====================================================================
+# VIEW 3: SAVED / MY SCHEDULE (LOCALSTORAGE BOOKMARKS)
+# =====================================================================
+cat('
+  <section class="pk-view" id="pk-view-saved" hidden aria-label="Saved Schedule and Posters">
+    <div class="pk-info-banner">
+      <div><strong>⭐ My Saved Talks &amp; Posters</strong><br><span style="font-size:0.84rem; color:#5A6E6E;">Stored privately on this phone so you can check your personal agenda anytime.</span></div>
+      <button type="button" class="pk-expand-btn" id="pkClearSaved" hidden>Clear all</button>
+    </div>
+    <div id="pkSavedEmpty" class="pk-empty-state">
+      <div style="font-size: 2rem; margin-bottom: 0.4rem;">☆</div>
+      <strong>No talks or posters saved yet</strong>
+      <p>Tap <strong>☆</strong> on any talk in <em>Schedule</em> or any board in <em>Posters</em> to build your personal checklist.</p>
+    </div>
+    <div id="pkSavedList"></div>
+  </section>
+')
+
+# =====================================================================
+# VIEW 4: EAT & TRANSIT (LUNCH SPOTS, METRO, TICKETS, MAPS)
+# =====================================================================
+cat('
+  <section class="pk-view" id="pk-view-eat" hidden aria-label="Nearby Food and Public Transport">
+
+    <div class="pk-card">
+      <h2>📍 Conference Venue &amp; Lecture Hall</h2>
+      <p><strong>Faculty of Science, Charles University</strong> (Přírodovědecká fakulta UK)<br>
+      <strong>Viničná 7, Praha 2</strong> · <strong>Velká zoologická posluchárna</strong> (2nd floor, elevator available).</p>
+      <div class="pk-btn-grid">
+        <a href="https://maps.google.com/?q=Vini%C4%8Dn%C3%A1+7,+128+00+Praha+2" target="_blank" rel="noopener noreferrer" class="pk-action-btn primary">🗺️ Open in Google Maps</a>
+        <a href="https://mapy.cz/zakladni?q=Vini%C4%8Dn%C3%A1%207%20Praha%202" target="_blank" rel="noopener noreferrer" class="pk-action-btn">🧭 Open in Mapy.cz</a>
+        <a href="https://natur.cuni.cz/en/contacts/maps/campus-map/building-vinicna-7/vinicna-7-2nd-floor" target="_blank" rel="noopener noreferrer" class="pk-action-btn">🏢 2nd Floor Plan</a>
+      </div>
+    </div>
+
+    <div class="pk-card">
+      <h2>🚇 Public Transport &amp; Tickets (PID Lítačka)</h2>
+      <ul class="pk-compact-list">
+        <li>🟢 <strong>Náměstí Míru</strong> (Metro A) — <strong>7 min walk</strong> to Viničná 7</li>
+        <li>🔴 <strong>I. P. Pavlova</strong> (Metro C, 2 stops from Main Train Station <em>Hlavní nádraží</em>) — <strong>7 min walk</strong></li>
+        <li>🚋 <strong>Albertov / Karlovo náměstí</strong> — Trams 4, 6, 10, 14, 16, 18, 22, 24</li>
+        <li>✈️ <strong>From Airport:</strong> Take <strong>Trolleybus 59</strong> → <em>Nádraží Veleslavín</em> (Metro A) → <em>Náměstí Míru</em> (~37 min total). <em>Avoid overpriced Airport Express &amp; street taxis!</em></li>
+        <li>🎫 <strong>Fares:</strong> <strong>30 min</strong> = 40 CZK (~1.6 €) · <strong>24 h</strong> = 120 CZK (~4.8 €) · <strong>72 h</strong> = 330 CZK (~13 €). Yellow stop machines take contactless cards (no cash).</li>
+      </ul>
+      <div class="pk-btn-grid">
+        <a href="https://apps.apple.com/cz/app/pid-l%C3%ADta%C4%8Dka/id1140104120" target="_blank" rel="noopener noreferrer" class="pk-action-btn">🍎 Lítačka for iPhone</a>
+        <a href="https://play.google.com/store/apps/details?id=cz.dpp.praguepublictransport" target="_blank" rel="noopener noreferrer" class="pk-action-btn">🤖 Lítačka for Android</a>
+      </div>
+    </div>
+
+    <div class="pk-card">
+      <h2>🍲 Nearby Lunch Spots (5–8 min walk · 1h 30m lunch break)</h2>
+      <p style="font-size:0.88rem; color:#5A6E6E; margin-bottom:0.8rem;">Lunches are not catered—ask for the weekday <strong><em>denní menu</em></strong> (daily lunch special, fast &amp; great value)!</p>
+
+      <div class="pk-place-list">
+        <div class="pk-place">
+          <div>
+            <strong>🍺 Pivovarský dům Benedict</strong> <span class="pk-dist">· 5 min · Lípová 15</span>
+            <p>Historic local microbrewery; classic Czech weekday lunch specials &amp; house beers.</p>
+          </div>
+          <a href="https://maps.google.com/?q=Pivovarsk%C3%BD+d%C5%AFm+Benedict+L%C3%ADpov%C3%A1+15+Praha" target="_blank" rel="noopener noreferrer" class="pk-go-btn">Map</a>
+        </div>
+
+        <div class="pk-place">
+          <div>
+            <strong>🥗 Bistro Fair Food Club</strong> <span class="pk-dist">· 4 min · U Nemocnice 4</span>
+            <p>Fresh daily soups, vegetarian/vegan bowls, salads &amp; Georgian <em>khachapuri</em>.</p>
+          </div>
+          <a href="https://maps.google.com/?q=Bistro+Fair+Food+Club+U+Nemocnice+4+Praha" target="_blank" rel="noopener noreferrer" class="pk-go-btn">Map</a>
+        </div>
+
+        <div class="pk-place">
+          <div>
+            <strong>🍺 Potrefená Husa Albertov</strong> <span class="pk-dist">· 5 min · Na Slupi 2102</span>
+            <p>Right below the faculty campus; modern Czech cuisine &amp; tank beer.</p>
+          </div>
+          <a href="https://maps.google.com/?q=Potrefen%C3%A1+Husa+Albertov+Praha" target="_blank" rel="noopener noreferrer" class="pk-go-btn">Map</a>
+        </div>
+
+        <div class="pk-place">
+          <div>
+            <strong>🍽️ Restaurace U Šumavy</strong> <span class="pk-dist">· 7 min · Štěpánská 3</span>
+            <p>Dependable traditional Czech pub with honest, budget-friendly <em>denní menu</em> &amp; fast service.</p>
+          </div>
+          <a href="https://maps.google.com/?q=Restaurace+U+%C5%A0umavy+%C5%A0t%C4%9Bp%C3%A1nsk%C3%A1+3+Praha" target="_blank" rel="noopener noreferrer" class="pk-go-btn">Map</a>
+        </div>
+
+        <div class="pk-place">
+          <div>
+            <strong>🥗 Dhaba Beas (Veg / Vegan)</strong> <span class="pk-dist">· 7 min · Bělehradská / I. P. Pavlova</span>
+            <p>Fast North-Indian vegetarian &amp; vegan pay-by-weight buffet—zero wait time.</p>
+          </div>
+          <a href="https://maps.google.com/?q=Dhaba+Beas+B%C4%9Blehradsk%C3%A1+Praha" target="_blank" rel="noopener noreferrer" class="pk-go-btn">Map</a>
+        </div>
+
+        <div class="pk-place">
+          <div>
+            <strong>🥙 Paprika Mediterranean Kitchen</strong> <span class="pk-dist">· 8 min · Rumunská 16</span>
+            <p>Superb homemade hummus, falafel, sabich &amp; shakshuka near I. P. Pavlova.</p>
+          </div>
+          <a href="https://maps.google.com/?q=Paprika+Mediterranean+Kitchen+Rumunsk%C3%A1+Praha" target="_blank" rel="noopener noreferrer" class="pk-go-btn">Map</a>
+        </div>
+
+        <div class="pk-place">
+          <div>
+            <strong>🍺 Kozlovna Tylák</strong> <span class="pk-dist">· 8 min · Tylovo náměstí</span>
+            <p>Modern Czech pub serving weekday lunch menus &amp; unpasteurised tank Kozel.</p>
+          </div>
+          <a href="https://maps.google.com/?q=Kozlovna+Tyl%C3%A1k+Praha" target="_blank" rel="noopener noreferrer" class="pk-go-btn">Map</a>
+        </div>
+
+        <div class="pk-place">
+          <div>
+            <strong>🍽️ Lokál Korunní &amp; Vinohradský pivovar</strong> <span class="pk-dist">· Evening / Vinohrady</span>
+            <p>Legendary crisp tank Pilsner Urquell (Lokál) &amp; acclaimed craft microbrewery in Vinohrady.</p>
+          </div>
+          <a href="https://maps.google.com/?q=Lok%C3%A1l+Korunn%C3%AD+Praha" target="_blank" rel="noopener noreferrer" class="pk-go-btn">Map</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 5: VENUE, PRESENTER SPECS, CONTACTS & OFFLINE PDFS
+       ===================================================================== -->
+  <section class="pk-view" id="pk-view-info" hidden aria-label="Practical Information and Contacts">
+
+    <div class="pk-card">
+      <h2>🎤 Presenter &amp; Poster Quick Specs</h2>
+      <ul class="pk-compact-list">
+        <li>🗣️ <strong>Standard Oral Talk:</strong> <strong>12 min total</strong> (<strong>10 min talk + 2 min Q&amp;A</strong>). Upload slides (PDF or PPTX, 16:9) in the lecture hall before your session starts.</li>
+        <li>🌟 <strong>Rising Stars Talk:</strong> <strong>20 min total</strong> (<strong>15 min talk + 5 min Q&amp;A</strong>), opening Sessions 2 &amp; 4 on Thursday.</li>
+        <li>🖼️ <strong>Poster Presentation:</strong> <strong>A0 portrait / vertical</strong> (841 × 1189 mm). Find your board number (<strong>P01–P30</strong>) in the <em>Posters</em> tab; mounting supplies are provided on-site Wednesday afternoon &amp; Thursday 08:30–09:00.</li>
+        <li>🏆 <strong>Student Awards:</strong> Best Student Oral &amp; Poster prizes announced Friday <strong>18:40–19:05</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="pk-card">
+      <h2>📶 Wi-Fi, Accessibility &amp; Contacts</h2>
+      <ul class="pk-compact-list">
+        <li>📶 <strong>Wi-Fi:</strong> <code>eduroam</code> is available throughout Viničná 7 (guest Wi-Fi details posted at the registration desk).</li>
+        <li>♿ <strong>Barrier-Free Access:</strong> Elevator access is available to the 2nd-floor lecture hall; ask any organiser in a conference badge for assistance.</li>
+        <li>🚑 <strong>Emergency (EU-wide):</strong> Dial <a href="tel:112"><strong>112</strong></a> (English-speaking operators, 24/7).</li>
+        <li>✉️ <strong>Organising Team Email:</strong> <a href="mailto:ecoflor2027@googlegroups.com">ecoflor2027@googlegroups.com</a></li>
+      </ul>
+      <div class="pk-btn-grid">
+        <a href="https://chat.whatsapp.com/KCycNVzqLEm1orgBQGjrQ2?mode=ems_copy_t" target="_blank" rel="noopener noreferrer" class="pk-action-btn primary">💬 Join WhatsApp Group</a>
+        <a href="https://discord.gg/YCXbyRmUX5" target="_blank" rel="noopener noreferrer" class="pk-action-btn">👾 Join Discord</a>
+      </div>
+    </div>
+
+    <div class="pk-card">
+      <h2>📥 Offline PDFs &amp; Full Desktop Views</h2>
+      <p style="font-size:0.88rem; color:#5A6E6E;">Download the PDFs to keep an offline copy on your phone or tablet:</p>
+      <div class="pk-btn-grid">
+        <a href="Ecoflor_2027_programme.pdf" target="_blank" class="pk-action-btn primary">📄 Programme PDF (6 pp.)</a>
+        <a href="Ecoflor_2027_Book_of_abstracts.pdf" target="_blank" class="pk-action-btn primary">📕 Abstracts PDF (66 pp.)</a>
+        <a href="Ecoflor_2027_programme.html" class="pk-action-btn">🖥️ Full Programme Page</a>
+        <a href="Ecoflor_2027_Book_of_abstracts.html" class="pk-action-btn">📖 Full Book of Abstracts</a>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- STICKY THUMB-FRIENDLY BOTTOM NAVIGATION BAR -->
+  <nav class="pk-bottom-nav" aria-label="Pocket Guide sections">
+    <button type="button" class="pk-nav-btn is-active" data-pk-tab="schedule">
+      <span class="pk-nav-ico" aria-hidden="true">🗓️</span>
+      <span class="pk-nav-lbl">Schedule</span>
+    </button>
+    <button type="button" class="pk-nav-btn" data-pk-tab="posters">
+      <span class="pk-nav-ico" aria-hidden="true">🖼️</span>
+      <span class="pk-nav-lbl">Posters</span>
+    </button>
+    <button type="button" class="pk-nav-btn" data-pk-tab="saved">
+      <span class="pk-nav-ico" aria-hidden="true">⭐</span>
+      <span class="pk-nav-lbl">Saved <span class="pk-saved-count" id="pkSavedBadge" hidden>0</span></span>
+    </button>
+    <button type="button" class="pk-nav-btn" data-pk-tab="eat">
+      <span class="pk-nav-ico" aria-hidden="true">🍲</span>
+      <span class="pk-nav-lbl">Eat &amp; Map</span>
+    </button>
+    <button type="button" class="pk-nav-btn" data-pk-tab="info">
+      <span class="pk-nav-ico" aria-hidden="true">ℹ️</span>
+      <span class="pk-nav-lbl">Info &amp; PDF</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = "ecoflor2027_pocket_saved_v1";
+  let saved = new Set();
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (Array.isArray(raw)) saved = new Set(raw);
+  } catch (_) {}
+
+  const views = {
+    schedule: document.getElementById("pk-view-schedule"),
+    posters:  document.getElementById("pk-view-posters"),
+    saved:    document.getElementById("pk-view-saved"),
+    eat:      document.getElementById("pk-view-eat"),
+    info:     document.getElementById("pk-view-info")
+  };
+  const navBtns = Array.from(document.querySelectorAll(".pk-nav-btn"));
+  const dayPills = Array.from(document.querySelectorAll(".pk-day-pill"));
+  const searchInput = document.getElementById("pkSearchInput");
+  const clearSearchBtn = document.getElementById("pkClearSearch");
+  const searchStatus = document.getElementById("pkSearchStatus");
+  const savedBadge = document.getElementById("pkSavedBadge");
+  const savedList = document.getElementById("pkSavedList");
+  const savedEmpty = document.getElementById("pkSavedEmpty");
+  const clearSavedBtn = document.getElementById("pkClearSaved");
+
+  let activeTab = "schedule";
+  let activeDay = "all";
+
+  function persistSaved() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(saved))); } catch (_) {}
+  }
+
+  function syncStarsUI() {
+    document.querySelectorAll(".pk-star-btn").forEach(btn => {
+      const id = btn.getAttribute("data-star-id");
+      const on = saved.has(id);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.textContent = on ? "★" : "☆";
+      btn.classList.toggle("is-saved", on);
+    });
+    if (savedBadge) {
+      savedBadge.textContent = String(saved.size);
+      savedBadge.hidden = saved.size === 0;
+    }
+    if (clearSavedBtn) clearSavedBtn.hidden = saved.size === 0;
+    if (activeTab === "saved") renderSavedView();
+  }
+
+  function renderSavedView() {
+    if (!savedList || !savedEmpty) return;
+    savedList.innerHTML = "";
+    if (saved.size === 0) {
+      savedEmpty.hidden = false;
+      return;
+    }
+    savedEmpty.hidden = true;
+
+    // Clone matching originals in programme order (talks/plenaries first, then posters)
+    const originals = Array.from(document.querySelectorAll("#pk-view-schedule .pk-item, #pk-view-posters .pk-item"))
+      .filter(el => saved.has(el.getAttribute("data-pk-id")));
+
+    originals.forEach(orig => {
+      const clone = orig.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.style.display = "";
+      savedList.appendChild(clone);
+    });
+  }
+
+  function switchTab(tab) {
+    if (!views[tab]) return;
+    activeTab = tab;
+    Object.entries(views).forEach(([k, el]) => {
+      if (el) el.hidden = (k !== tab);
+    });
+    navBtns.forEach(b => b.classList.toggle("is-active", b.getAttribute("data-pk-tab") === tab));
+    if (tab === "saved") renderSavedView();
+    applyFilters();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  navBtns.forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.getAttribute("data-pk-tab")));
+  });
+
+  document.addEventListener("click", e => {
+    const jump = e.target.closest("[data-jump-tab]");
+    if (jump) {
+      switchTab(jump.getAttribute("data-jump-tab"));
+      return;
+    }
+    const star = e.target.closest(".pk-star-btn");
+    if (star) {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = star.getAttribute("data-star-id");
+      if (saved.has(id)) saved.delete(id); else saved.add(id);
+      persistSaved();
+      syncStarsUI();
+    }
+  });
+
+  if (clearSavedBtn) {
+    clearSavedBtn.addEventListener("click", () => {
+      saved.clear();
+      persistSaved();
+      syncStarsUI();
+    });
+  }
+
+  dayPills.forEach(pill => {
+    pill.addEventListener("click", () => {
+      dayPills.forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      activeDay = pill.getAttribute("data-pk-day") || "all";
+      applyFilters();
+    });
+  });
+
+  function applyFilters() {
+    const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+    if (clearSearchBtn) clearSearchBtn.hidden = !q;
+
+    // When searching on Eat/Info tab, jump to Schedule + show matching posters too!
+    if (q && (activeTab === "eat" || activeTab === "info")) {
+      activeTab = "schedule";
+      Object.entries(views).forEach(([k, el]) => { if (el) el.hidden = (k !== "schedule" && k !== "posters"); });
+      navBtns.forEach(b => b.classList.toggle("is-active", b.getAttribute("data-pk-tab") === "schedule"));
+    } else if (q && activeTab === "schedule") {
+      // Show matching posters right below schedule matches during active search!
+      if (views.posters) views.posters.hidden = false;
+    } else {
+      Object.entries(views).forEach(([k, el]) => { if (el) el.hidden = (k !== activeTab); });
+    }
+
+    let matchCount = 0;
+
+    // Filter schedule items
+    document.querySelectorAll("#pk-view-schedule .pk-item").forEach(item => {
+      const dayMatch = q ? true : (activeDay === "all" || item.getAttribute("data-pk-day-item") === activeDay);
+      const textMatch = !q || (item.getAttribute("data-pk-search") || "").includes(q);
+      const show = dayMatch && textMatch;
+      item.style.display = show ? "" : "none";
+      if (q && show) matchCount++;
+    });
+
+    // Hide strips & headings during text search, or filter by day when not searching
+    document.querySelectorAll("#pk-view-schedule .pk-strip, #pk-view-schedule .pk-day-heading").forEach(el => {
+      if (q) {
+        el.style.display = "none";
+      } else {
+        const d = el.getAttribute("data-pk-day-item");
+        el.style.display = (activeDay === "all" || d === activeDay) ? "" : "none";
+      }
+    });
+
+    // Hide empty session headers
+    document.querySelectorAll("#pk-view-schedule .pk-session-group").forEach(grp => {
+      const d = grp.getAttribute("data-pk-day-item");
+      const dayOk = q ? true : (activeDay === "all" || d === activeDay);
+      const visibleItems = grp.querySelectorAll(".pk-item:not([style*=\'display: none\'])");
+      grp.style.display = (dayOk && visibleItems.length > 0) ? "" : "none";
+    });
+
+    // Filter posters
+    document.querySelectorAll("#pk-view-posters .pk-item").forEach(item => {
+      const textMatch = !q || (item.getAttribute("data-pk-search") || "").includes(q);
+      item.style.display = textMatch ? "" : "none";
+      if (q && textMatch) matchCount++;
+    });
+
+    if (searchStatus) {
+      if (q) {
+        searchStatus.hidden = false;
+        searchStatus.textContent = matchCount + (matchCount === 1 ? " matching contribution across talks & posters" : " matching contributions across talks & posters");
+      } else {
+        searchStatus.hidden = true;
+      }
+    }
+  }
+
+  if (searchInput) searchInput.addEventListener("input", applyFilters);
+  if (clearSearchBtn) {
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      applyFilters();
+      searchInput.focus();
+    });
+  }
+
+  // Expand / Collapse all buttons
+  function bindExpandToggle(btnId, containerSelector) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const expand = btn.getAttribute("aria-expanded") !== "true";
+      document.querySelectorAll(containerSelector + " details.pk-item:not([style*=\'display: none\'])").forEach(d => {
+        d.open = expand;
+      });
+      btn.setAttribute("aria-expanded", expand ? "true" : "false");
+      btn.textContent = expand ? "Collapse abstracts" : "Expand abstracts";
+    });
+  }
+  bindExpandToggle("pkToggleAllSchedule", "#pk-view-schedule");
+  bindExpandToggle("pkToggleAllPosters", "#pk-view-posters");
+
+  // Live "Happening Now / Up Next" detector during 3-6 Feb 2027
+  function updateLiveStatus() {
+    const banner = document.getElementById("pkNowBanner");
+    if (!banner) return;
+    const now = new Date();
+    const timed = Array.from(document.querySelectorAll("[data-start][data-end]"));
+    let current = null, next = null;
+    for (const el of timed) {
+      const s = new Date(el.getAttribute("data-start"));
+      const e = new Date(el.getAttribute("data-end"));
+      if (now >= s && now < e) { current = el; break; }
+      if (now < s && (!next || s < new Date(next.getAttribute("data-start")))) next = el;
+    }
+    if (current) {
+      const t = current.querySelector(".pk-time, .pk-strip-time")?.textContent || "";
+      const ttl = current.querySelector(".pk-title, .pk-strip-body")?.textContent.trim().slice(0, 85) || "";
+      banner.innerHTML = "🟢 <strong>Happening Now (" + t + "):</strong> " + ttl;
+      current.classList.add("is-live-now");
+    } else if (next && (new Date(next.getAttribute("data-start")) - now) < 18 * 3600 * 1000 && now >= new Date("2027-02-03T00:00:00+01:00")) {
+      const t = next.querySelector(".pk-time, .pk-strip-time")?.textContent || "";
+      const ttl = next.querySelector(".pk-title, .pk-strip-body")?.textContent.trim().slice(0, 85) || "";
+      banner.innerHTML = "⏭️ <strong>Up Next (" + t + "):</strong> " + ttl;
+    }
+  }
+
+  // Deep-link hash support (#ef27-022 or #poster-ef27-015 or #plenary-1)
+  function handleHash() {
+    const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+    if (!h) return;
+    let target = document.getElementById(h) || document.getElementById("poster-" + h);
+    if (!target) return;
+    if (target.closest("#pk-view-posters")) {
+      switchTab("posters");
+    } else {
+      switchTab("schedule");
+    }
+    if (target.tagName === "DETAILS") target.open = true;
+    setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+  }
+
+  // Auto-select current conference day if opened during 3-6 Feb 2027
+  const isoToday = new Date().toISOString().slice(0, 10);
+  const dayMap = { "2027-02-03": "wed", "2027-02-04": "thu", "2027-02-05": "fri", "2027-02-06": "sat" };
+  if (dayMap[isoToday] && !window.location.hash) {
+    const pill = document.querySelector(`.pk-day-pill[data-pk-day="${dayMap[isoToday]}"]`);
+    if (pill) pill.click();
+  }
+
+  syncStarsUI();
+  updateLiveStatus();
+  handleHash();
+  window.addEventListener("hashchange", handleHash);
+})();
+</script>
+')
+
+cat(paste0("\n", strrep("\x60", 3), "\n"))
+```

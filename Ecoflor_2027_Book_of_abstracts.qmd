@@ -243,6 +243,7 @@ cat('
 
   <div class="prog-actions-row">
     <a href="Ecoflor_2027_Book_of_abstracts.pdf" target="_blank" class="btn-prog-pdf"><i class="bi bi-file-earmark-pdf-fill"></i> Download Printable PDF Book of Abstracts</a>
+    <a href="pocket.html" class="btn-prog-jump">📱 Phone Pocket Guide</a>
     <a href="Ecoflor_2027_programme.html" class="btn-prog-jump">🗓️ Back to Conference Programme</a>
     <a href="#plenary-lectures" class="btn-prog-jump">Plenaries</a>
     <a href="#oral-presentations" class="btn-prog-jump">Oral Sessions (S1–S8)</a>

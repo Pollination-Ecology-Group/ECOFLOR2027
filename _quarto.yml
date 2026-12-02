@@ -31,6 +31,8 @@ website:
         text: "Registration"     
       - href: index.qmd#programme
         text: "Programme"
+      - href: pocket.qmd
+        text: "📱 Pocket Guide"
       - href: index.qmd#speakers
         text: "Speakers"
       - href: index.qmd#excursion

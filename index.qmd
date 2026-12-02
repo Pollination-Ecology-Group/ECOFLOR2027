@@ -166,7 +166,7 @@ All ECOFLOR 2027 participants — whether presenting an oral talk or a poster �
 ## Programme {style="text-align: center;"}
 
 ::: {style="text-align: center; margin-bottom: 1.2rem;"}
-🗓 Explore the [**Full Conference Programme**](Ecoflor_2027_programme.html) ([**PDF**](Ecoflor_2027_programme.pdf)) and [**Book of Abstracts**](Ecoflor_2027_Book_of_abstracts.html) ([**PDF**](Ecoflor_2027_Book_of_abstracts.pdf)).
+🗓 Explore the [**Full Conference Programme**](Ecoflor_2027_programme.html) ([**PDF**](Ecoflor_2027_programme.pdf)), [**Book of Abstracts**](Ecoflor_2027_Book_of_abstracts.html) ([**PDF**](Ecoflor_2027_Book_of_abstracts.pdf)), or open the mobile [**📱 On-Site Pocket Guide**](pocket.html) on your phone.
 :::
 
 ::::::: programme-days
