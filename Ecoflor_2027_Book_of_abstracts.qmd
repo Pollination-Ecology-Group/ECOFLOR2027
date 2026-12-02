@@ -61,6 +61,8 @@ format:
         \usepackage{lastpage}
         \usepackage{needspace}
         \usepackage{multicol}
+        \usepackage[normalem]{ulem}
+        \AtBeginDocument{\providecommand{\ul}[1]{\uline{#1}}\renewcommand{\ul}[1]{\uline{#1}}}
         \definecolor{ecoteal}{HTML}{2A8A8A}
         \definecolor{ecotealmid}{HTML}{3BBFBF}
         \definecolor{ecoteallight}{HTML}{D6F4F4}
