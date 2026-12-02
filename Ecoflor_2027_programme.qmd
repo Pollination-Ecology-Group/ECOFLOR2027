@@ -198,7 +198,7 @@ session_window <- c(
   "1" = "09:00–10:15",
   "2" = "10:45–12:35",
   "3" = "14:05–15:35",
-  "4" = "16:30–18:00",
+  "4" = "16:25–18:00",
   "5" = "08:45–10:15",
   "6" = "10:45–12:30",
   "7" = "14:00–15:30",
@@ -286,8 +286,8 @@ cat('
     <li><strong>10:45–12:35</strong> 🗣️ <a href="#session-2"><strong>S2:</strong> ', html_esc(s_name[["2"]]), '</a></li>
     <li><strong>12:35–14:05</strong> 🍲 Lunch break <em>(1h 30m)</em></li>
     <li><strong>14:05–15:35</strong> 🗣️ <a href="#session-3"><strong>S3:</strong> ', html_esc(s_name[["3"]]), '</a></li>
-    <li><strong>15:35–16:30</strong> ☕ Coffee break + <a href="#posters">Poster Session</a></li>
-    <li><strong>16:30–18:00</strong> 🗣️ <a href="#session-4"><strong>S4:</strong> ', html_esc(s_name[["4"]]), '</a></li>
+    <li><strong>15:35–16:25</strong> ☕ Coffee break + <a href="#posters">Poster Session</a></li>
+    <li><strong>16:25–18:00</strong> 🗣️ <a href="#session-4"><strong>S4:</strong> ', html_esc(s_name[["4"]]), '</a></li>
     <li><strong>18:00–19:00</strong> 🎤 <strong>Evening Plenary: Dr Katherine Baldock</strong></li>
     <li><strong>20:00–late</strong> 🍻 Conference Dinner</li>
   </ul>
@@ -381,7 +381,7 @@ strip_html("10:15–10:45", "☕ <strong>Morning Coffee Break + <a href=\"#poste
 render_html_session(2)
 strip_html("12:35–14:05", "🍲 <strong>Lunch Break</strong> <em>(1h 30m — <a href=\"index.html#where-to-eat-and-drink\">nearby lunch venues around Viničná &amp; Albertov</a>)</em>")
 render_html_session(3)
-strip_html("15:35–16:30", "☕ <strong>Afternoon Coffee Break + <a href=\"#posters\">Poster Session</a></strong> <em>(55 min — dedicated poster viewing &amp; discussion)</em>", "is-poster-break")
+strip_html("15:35–16:25", "☕ <strong>Afternoon Coffee Break + <a href=\"#posters\">Poster Session</a></strong> <em>(50 min — dedicated poster viewing &amp; discussion)</em>", "is-poster-break")
 render_html_session(4)
 strip_html("18:00–19:00", '<div class="prog-plenary-strip-inner"><img src="images/people/plenary_baldock_sq.jpg" alt="Portrait of Dr Katherine Baldock" width="58" height="58" loading="lazy" class="prog-plenary-avatar"><div>🎤 <strong>Evening Plenary Talk — Dr Katherine Baldock:</strong> <a href="Ecoflor_2027_Book_of_abstracts.html#plenary-2" style="color:inherit; text-decoration:none;"><em>Managing urban greenspaces for pollinators and people: a network approach</em></a></div></div>', "is-plenary")
 strip_html("20:00–late", "🍻 <strong>Conference Dinner</strong> <em>(101 registered participants)</em>", "is-ceremony")
@@ -400,7 +400,7 @@ strip_html("18:40–19:05", "🏆 <strong>Best Student Oral &amp; Poster Awards 
 
 # ── POSTERS ──
 cat('<div class="prog-day-banner" id="posters"><h2>Poster Presentation Programme (P01–P', sprintf("%02d", nrow(posters)), ')</h2><span class="prog-day-meta">Displayed Wed–Fri · Dedicated Sessions Thu &amp; Fri Morning &amp; Afternoon</span></div>\n', sep = "")
-cat('<p style="margin: 0.5rem 0 0.9rem 0; color: #526666;">All <strong>', nrow(posters), ' posters</strong> (A0 vertical / portrait format) remain mounted throughout the conference and are presented together during the Thursday and Friday morning (<strong>10:15–10:45</strong>) and afternoon (<strong>15:35–16:30</strong> Thu / <strong>15:30–16:30</strong> Fri) coffee &amp; poster sessions.</p>\n', sep = "")
+cat('<p style="margin: 0.5rem 0 0.9rem 0; color: #526666;">All <strong>', nrow(posters), ' posters</strong> (A0 vertical / portrait format) remain mounted throughout the conference and are presented together during the Thursday and Friday morning (<strong>10:15–10:45</strong>) and afternoon (<strong>15:35–16:25</strong> Thu / <strong>15:30–16:30</strong> Fri) coffee &amp; poster sessions.</p>\n', sep = "")
 
 cat('
 <div tabindex="0" role="region" aria-labelledby="poster-table-caption" class="prog-table-wrapper">
@@ -539,9 +539,9 @@ cat('
 \\hline
 14:05--15:35 & \\textbf{Session 3:} ', tex_esc(s_name[["3"]]), ' \\\\
 \\hline
-\\rowcolor{ecotealxlight} 15:35--16:30 & \\textbf{Afternoon coffee break + Poster session} \\textit{(55 min)} \\\\
+\\rowcolor{ecotealxlight} 15:35--16:25 & \\textbf{Afternoon coffee break + Poster session} \\textit{(50 min)} \\\\
 \\hline
-16:30--18:00 & \\textbf{Session 4:} ', tex_esc(s_name[["4"]]), ' \\\\
+16:25--18:00 & \\textbf{Session 4:} ', tex_esc(s_name[["4"]]), ' \\\\
 \\hline
 \\rowcolor{ecoamberlight} 18:00--19:00 & \\textbf{Evening Plenary Talk -- Dr Katherine Baldock:} \\textit{Managing urban greenspaces for pollinators and people: a network approach} \\\\
 \\hline
@@ -649,7 +649,7 @@ emit_pdf_session_rows(2)
 emit_pdf_break_row("12:35--14:05", "\\textbf{Lunch break} \\textit{(1h 30m)}", "white")
 cat("\\pagebreak\n")
 emit_pdf_session_rows(3)
-emit_pdf_break_row("15:35--16:30", "\\textbf{Afternoon coffee break + Poster session} \\textit{(55 min)}", "ecotealxlight")
+emit_pdf_break_row("15:35--16:25", "\\textbf{Afternoon coffee break + Poster session} \\textit{(50 min)}", "ecotealxlight")
 emit_pdf_session_rows(4)
 emit_pdf_break_row("18:00--19:00", "\\textbf{Evening Plenary Talk -- Dr Katherine Baldock:} \\textit{Managing urban greenspaces for pollinators and people: a network approach}", "ecoamberlight")
 emit_pdf_break_row("20:00--late", "\\textbf{Conference Dinner}", "white")
@@ -694,7 +694,7 @@ cat('
 \\vspace{-8pt}
 \\begin{center}
 {\\footnotesize\\color{ecomuted}All \\textbf{', nrow(posters), ' posters} (A0 portrait) are displayed throughout the conference and presented together during\\\\
-\\textbf{Thursday 04.02 \\& Friday 05.02} morning (\\textbf{10:15--10:45}) and afternoon (\\textbf{15:35--16:30} / \\textbf{15:30--16:30}) poster sessions.}
+\\textbf{Thursday 04.02 \\& Friday 05.02} morning (\\textbf{10:15--10:45}) and afternoon (\\textbf{15:35--16:25} / \\textbf{15:30--16:30}) poster sessions.}
 \\end{center}
 \\vspace{-6pt}
 \\begingroup
