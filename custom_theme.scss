@@ -1332,7 +1332,7 @@ pre a, code a { color: $dark !important; }
   gap: 0.9rem;
   padding: 0.72rem 1.25rem;
   border-bottom: 1px solid #EEF4F4;
-  align-items: baseline;
+  align-items: center;
   font-size: 0.94rem;
   transition: background-color 0.15s ease;
 
@@ -1465,7 +1465,7 @@ table.prog-poster-table {
   tbody td {
     padding: 0.62rem 0.9rem;
     border-bottom: 1px solid #EEF4F4;
-    vertical-align: top;
+    vertical-align: middle;
     text-align: left;
   }
 

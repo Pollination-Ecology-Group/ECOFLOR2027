@@ -491,14 +491,16 @@ s_name <- setNames(sessions$Session_Name, as.character(sessions$Session_ID))
 # ── PAGE 1: PROGRAMME AT A GLANCE (ALL 4 DAYS ON ONE PAGE) ──
 cat('
 \\begingroup
-\\setlength{\\tabcolsep}{5pt}
+\\setlength{\\tabcolsep}{6pt}
+\\setlength{\\extrarowheight}{1pt}
+\\renewcommand{\\tabularxcolumn}[1]{>{\\raggedright\\arraybackslash}m{#1}}
 \\overviewheader
 \\vspace{-2pt}
 \\pillbanner{ecoteal}{PROGRAMME AT A GLANCE}
 \\vspace{-8pt}
 
-\\renewcommand{\\arraystretch}{1.18}\\footnotesize
-\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash\\bfseries}p{2.15cm}|X|}
+\\renewcommand{\\arraystretch}{1.16}\\footnotesize
+\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash\\bfseries}m{2.15cm}|X|}
 \\hline
 \\multicolumn{2}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{9.5pt}\\headingfont\\color{white}\\bfseries Wednesday 03.02.2027}\\\\[1pt]
 \\hline
@@ -520,7 +522,7 @@ cat('
 
 \\vspace{4pt}
 
-\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash\\bfseries}p{2.15cm}|X|}
+\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash\\bfseries}m{2.15cm}|X|}
 \\hline
 \\multicolumn{2}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{9.5pt}\\headingfont\\color{white}\\bfseries Thursday 04.02.2027}\\\\[1pt]
 \\hline
@@ -548,7 +550,7 @@ cat('
 
 \\vspace{4pt}
 
-\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash\\bfseries}p{2.15cm}|X|}
+\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash\\bfseries}m{2.15cm}|X|}
 \\hline
 \\multicolumn{2}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{9.5pt}\\headingfont\\color{white}\\bfseries Friday 05.02.2027}\\\\[1pt]
 \\hline
@@ -574,7 +576,7 @@ cat('
 
 \\vspace{4pt}
 
-\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash\\bfseries}p{2.15cm}|X|}
+\\begin{tabularx}{\\textwidth}{|>{\\centering\\arraybackslash\\bfseries}m{2.15cm}|X|}
 \\hline
 \\multicolumn{2}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{9.5pt}\\headingfont\\color{white}\\bfseries Saturday 06.02.2027}\\\\[1pt]
 \\hline
@@ -587,7 +589,7 @@ cat('
 \\newpage
 ', sep = "")
 
-# Helper to emit session rows inside a day's longtable (exact width: 2.15 + 3.95 + 11.00 + 6*5pt = 18.16cm <= 18.20cm)
+# Helper to emit session rows inside a day's longtable (exact width: 2.15 + 3.95 + 10.90 + 6*5.5pt = 18.16cm <= 18.20cm)
 emit_pdf_session_rows <- function(sid) {
   sec <- sessions %>% filter(Session_ID == sid)
   talks <- orals %>% filter(Session_ID == sid)
@@ -597,7 +599,7 @@ emit_pdf_session_rows <- function(sid) {
   if (!is.na(sec$Chair[1]) && sec$Chair[1] != "") {
     title_line <- paste0(title_line, " (Chair: ", tex_esc(sec$Chair[1], italics = FALSE), ")")
   }
-  cat(sprintf("\\multicolumn{3}{|c|}{\\cellcolor{%s}\\rule{0pt}{10.5pt}\\headingfont\\color{%s}\\bfseries %s}\\\\[1.5pt]\n\\hline\n",
+  cat(sprintf("\\multicolumn{3}{|c|}{\\cellcolor{%s}\\rule{0pt}{10.5pt}\\headingfont\\color{%s}\\bfseries %s}\\\\*[2pt]\n\\hline\n",
               bg, fg, title_line))
 
   for (i in seq_len(nrow(talks))) {
@@ -606,17 +608,17 @@ emit_pdf_session_rows <- function(sid) {
     is_rs <- t$Final_format == "Rising Star"
     sp_cell <- paste0("\\textbf{", tex_esc(t$Presenter, italics = FALSE), "}")
     if (is_rs) {
-      sp_cell <- paste0(sp_cell, " \\newline {\\scriptsize\\textcolor{ecopurpledark}{\\textbf{[Rising Star $\\cdot$ 20m]}}}")
+      sp_cell <- paste0(sp_cell, "\\newline{\\scriptsize\\textcolor{ecopurpledark}{\\textbf{[Rising Star $\\cdot$ 20m]}}}")
     }
     row_prefix <- if (is_rs) "\\rowcolor{ecotealxlight} " else ""
-    cat(sprintf("%s\\textbf{%s} & %s & %s \\\\\n\\hline\n",
+    cat(sprintf("%s\\textbf{%s} & %s & %s \\\\[2pt]\n\\hline\n",
                 row_prefix, tr, sp_cell, tex_esc(t$Title, italics = TRUE)))
   }
 }
 
 emit_pdf_break_row <- function(time_str, label_tex, bg = "ecotealxlight") {
-  # p{3.95cm + 11.00cm + 2\tabcolsep} = p{15.30cm} keeps multiline plenaries strictly inside table right border!
-  cat(sprintf("\\rowcolor{%s} \\textbf{%s} & \\multicolumn{2}{>{\\centering\\arraybackslash\\cellcolor{%s}}p{15.30cm}|}{%s} \\\\\n\\hline\n",
+  # m{3.95cm + 10.90cm + 2\tabcolsep} = m{15.24cm} keeps multiline plenaries strictly inside table right border!
+  cat(sprintf("\\rowcolor{%s} \\textbf{%s} & \\multicolumn{2}{>{\\centering\\arraybackslash\\cellcolor{%s}}m{15.24cm}|}{%s} \\\\[1.5pt]\n\\hline\n",
               bg, time_str, bg, label_tex))
 }
 
@@ -625,9 +627,10 @@ cat('
 \\pillbanner{ecoteal}{ORAL PRESENTATION PROGRAMME}
 \\vspace{-6pt}
 \\begingroup
-\\setlength{\\tabcolsep}{5pt}
-\\renewcommand{\\arraystretch}{1.26}\\footnotesize
-\\begin{longtable}{|>{\\centering\\arraybackslash}p{2.15cm}|>{\\centering\\arraybackslash}p{3.95cm}|p{11.00cm}|}
+\\setlength{\\tabcolsep}{5.5pt}
+\\setlength{\\extrarowheight}{2pt}
+\\renewcommand{\\arraystretch}{1.22}\\footnotesize
+\\begin{longtable}{|>{\\centering\\arraybackslash}m{2.15cm}|>{\\raggedright\\arraybackslash}m{3.95cm}|>{\\raggedright\\arraybackslash}m{10.90cm}|}
 \\hline
 \\multicolumn{3}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{11pt}\\headingfont\\small\\color{white}\\bfseries Thursday 04.02.2027 \\textendash{} Velká zoologická posluchárna}\\\\[2pt]
 \\hline
@@ -643,6 +646,7 @@ emit_pdf_session_rows(1)
 emit_pdf_break_row("10:15--10:45", "\\textbf{Morning coffee break + Poster session} \\textit{(30 min)}", "ecotealxlight")
 emit_pdf_session_rows(2)
 emit_pdf_break_row("12:35--14:05", "\\textbf{Lunch break} \\textit{(1h 30m)}", "white")
+cat("\\pagebreak\n")
 emit_pdf_session_rows(3)
 emit_pdf_break_row("15:35--16:30", "\\textbf{Afternoon coffee break + Poster session} \\textit{(55 min)}", "ecotealxlight")
 emit_pdf_session_rows(4)
@@ -656,9 +660,10 @@ cat('
 \\pillbanner{ecoteal}{ORAL PRESENTATION PROGRAMME}
 \\vspace{-6pt}
 \\begingroup
-\\setlength{\\tabcolsep}{5pt}
-\\renewcommand{\\arraystretch}{1.26}\\footnotesize
-\\begin{longtable}{|>{\\centering\\arraybackslash}p{2.15cm}|>{\\centering\\arraybackslash}p{3.95cm}|p{11.00cm}|}
+\\setlength{\\tabcolsep}{5.5pt}
+\\setlength{\\extrarowheight}{2pt}
+\\renewcommand{\\arraystretch}{1.22}\\footnotesize
+\\begin{longtable}{|>{\\centering\\arraybackslash}m{2.15cm}|>{\\raggedright\\arraybackslash}m{3.95cm}|>{\\raggedright\\arraybackslash}m{10.90cm}|}
 \\hline
 \\multicolumn{3}{|c|}{\\cellcolor{ecoteal}\\rule{0pt}{11pt}\\headingfont\\small\\color{white}\\bfseries Friday 05.02.2027 \\textendash{} Velká zoologická posluchárna}\\\\[2pt]
 \\hline
@@ -673,6 +678,7 @@ emit_pdf_session_rows(5)
 emit_pdf_break_row("10:15--10:45", "\\textbf{Morning coffee break + Poster session} \\textit{(30 min)}", "ecotealxlight")
 emit_pdf_session_rows(6)
 emit_pdf_break_row("12:30--14:00", "\\textbf{Lunch break} \\textit{(1h 30m)}", "white")
+cat("\\pagebreak\n")
 emit_pdf_session_rows(7)
 emit_pdf_break_row("15:30--16:30", "\\textbf{Afternoon coffee break + Poster session} \\textit{(60 min)}", "ecotealxlight")
 emit_pdf_session_rows(8)
@@ -691,21 +697,22 @@ cat('
 \\end{center}
 \\vspace{-6pt}
 \\begingroup
-\\setlength{\\tabcolsep}{5pt}
-\\renewcommand{\\arraystretch}{1.13}\\fontsize{7.8pt}{9.5pt}\\selectfont
-\\begin{longtable}{|>{\\centering\\arraybackslash}p{1.25cm}|>{\\centering\\arraybackslash}p{4.10cm}|p{11.75cm}|}
+\\setlength{\\tabcolsep}{5.5pt}
+\\setlength{\\extrarowheight}{1pt}
+\\renewcommand{\\arraystretch}{1.11}\\fontsize{7.8pt}{9.4pt}\\selectfont
+\\begin{longtable}{|>{\\centering\\arraybackslash}m{1.25cm}|>{\\raggedright\\arraybackslash}m{4.10cm}|>{\\raggedright\\arraybackslash}m{11.65cm}|}
 \\hline
 \\rowcolor{ecoteal}
 \\multicolumn{1}{|c|}{\\rule{0pt}{10pt}\\headingfont\\color{white}\\bfseries Board} &
-\\multicolumn{1}{c|}{\\headingfont\\color{white}\\bfseries Presenter} &
-\\multicolumn{1}{c|}{\\headingfont\\color{white}\\bfseries Poster Title} \\\\[1.5pt]
+\\multicolumn{1}{l|}{\\headingfont\\color{white}\\bfseries Presenter} &
+\\multicolumn{1}{l|}{\\headingfont\\color{white}\\bfseries Poster Title} \\\\[1.5pt]
 \\hline
 \\endfirsthead
 \\hline
 \\rowcolor{ecoteal}
 \\multicolumn{1}{|c|}{\\rule{0pt}{10pt}\\headingfont\\color{white}\\bfseries Board} &
-\\multicolumn{1}{c|}{\\headingfont\\color{white}\\bfseries Presenter} &
-\\multicolumn{1}{c|}{\\headingfont\\color{white}\\bfseries Poster Title (continued)} \\\\[1.5pt]
+\\multicolumn{1}{l|}{\\headingfont\\color{white}\\bfseries Presenter} &
+\\multicolumn{1}{l|}{\\headingfont\\color{white}\\bfseries Poster Title (continued)} \\\\[1.5pt]
 \\hline
 \\endhead
 ', sep = "")
@@ -713,7 +720,7 @@ cat('
 for (i in seq_len(nrow(posters))) {
   p <- posters[i, ]
   row_bg <- if (i %% 2 == 0) "\\rowcolor{ecotealxlight} " else ""
-  cat(sprintf("%s\\textcolor{ecoamberdark}{\\textbf{%s}} & \\textbf{%s} & %s \\\\\n\\hline\n",
+  cat(sprintf("%s\\textcolor{ecoamberdark}{\\textbf{%s}} & \\textbf{%s} & %s \\\\[1pt]\n\\hline\n",
               row_bg, tex_esc(p$Poster_no, italics = FALSE),
               tex_esc(p$Presenter, italics = FALSE),
               tex_esc(p$Title, italics = TRUE)))
