@@ -8,3 +8,5 @@
 .secrets/
 .secrets
 submission_pipeline/.live_sheet_cache.json
+# Internal organiser cookbook (contains faculty/vendor contacts; synced via ownCloud, not public GitHub)
+Conference_Cookbook_PrF_UK.md

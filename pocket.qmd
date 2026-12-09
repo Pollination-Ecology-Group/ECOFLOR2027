@@ -99,6 +99,215 @@ cat(paste0(strrep("\x60", 3), "{=html}\n"))
 cat('
 <style>
   #title-block-header, .quarto-announcement { display: none !important; }
+
+  .pk-note-indicator {
+    background: #EFE6FA;
+    color: #5A3580;
+    border: 1px solid #D5BEF0;
+    font-weight: 700;
+  }
+
+  .pk-interact-box {
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed #D3E3E3;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .pk-note-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #4A6060;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .pk-note-saved-hint {
+    font-weight: 600;
+    color: #1E7E46;
+    font-size: 0.74rem;
+  }
+
+  .pk-note-input {
+    width: 100%;
+    border: 1px solid #C2D6D6;
+    border-radius: 8px;
+    padding: 0.52rem 0.68rem;
+    font: inherit;
+    font-size: 0.88rem;
+    line-height: 1.42;
+    background: #FAFDFD;
+    color: #1A2B2B;
+    resize: vertical;
+    min-height: 54px;
+  }
+
+  .pk-note-input:focus {
+    outline: 2px solid #2A8A8A;
+    border-color: #2A8A8A;
+    background: #FFFFFF;
+  }
+
+  .pk-interact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .pk-ask-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.48rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid #2A8A8A;
+    background: #E8F6F6;
+    color: #1B6363;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .pk-ask-btn:hover {
+    background: #2A8A8A;
+    color: #FFFFFF;
+  }
+
+  .pk-export-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0 0 0.9rem;
+    padding: 0.7rem 0.85rem;
+    background: #F1F8F8;
+    border: 1px solid #CFE2E2;
+    border-radius: 10px;
+    align-items: center;
+  }
+
+  .pk-export-btn {
+    padding: 0.42rem 0.72rem;
+    border-radius: 7px;
+    border: 1px solid #B7D2D2;
+    background: #FFFFFF;
+    color: #1A2B2B;
+    font: inherit;
+    font-size: 0.81rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pk-export-btn.primary {
+    background: #2A8A8A;
+    border-color: #2A8A8A;
+    color: #FFFFFF;
+  }
+
+  dialog.pk-dialog {
+    width: min(94vw, 480px);
+    border: none;
+    border-radius: 14px;
+    padding: 0;
+    box-shadow: 0 16px 42px rgba(15, 30, 30, 0.28);
+    color: #1A2B2B;
+    background: #FFFFFF;
+  }
+
+  dialog.pk-dialog::backdrop {
+    background: rgba(15, 32, 32, 0.52);
+  }
+
+  .pk-dlg-inner {
+    padding: 1.15rem 1.2rem 1.25rem;
+  }
+
+  .pk-dlg-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .pk-dlg-hdr h3 {
+    margin: 0;
+    font-size: 1.06rem;
+    color: #1A2B2B;
+  }
+
+  .pk-dlg-close {
+    border: none;
+    background: #EEF4F4;
+    color: #3E5454;
+    border-radius: 999px;
+    width: 30px;
+    height: 30px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .pk-dlg-target {
+    background: #F2F9F9;
+    border-left: 3px solid #2A8A8A;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .pk-dlg-field {
+    margin-bottom: 0.72rem;
+  }
+
+  .pk-dlg-field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+
+  .pk-dlg-field input[type="text"],
+  .pk-dlg-field input[type="email"],
+  .pk-dlg-field textarea {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #BCCECE;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.92rem;
+  }
+
+  .pk-dlg-chip {
+    display: inline-block;
+    margin-bottom: 0.35rem;
+    padding: 0.22rem 0.58rem;
+    border-radius: 999px;
+    border: 1px solid #C8B5E8;
+    background: #F4EEFC;
+    color: #5A3580;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pk-dlg-status {
+    margin-top: 0.7rem;
+    padding: 0.6rem 0.78rem;
+    border-radius: 8px;
+    font-size: 0.84rem;
+  }
+
+  .pk-dlg-status.ok { background: #E8F7EE; color: #155D32; border: 1px solid #B5E0C5; }
+  .pk-dlg-status.err { background: #FDECEC; color: #B71C1C; border: 1px solid #F2B8B8; }
+  .pk-dlg-status.wait { background: #FEF6E6; color: #7D5408; border: 1px solid #F0D290; }
 </style>
 
 <div class="pk-shell" id="pkShell">
@@ -148,8 +357,26 @@ emit_pk_strip <- function(day_code, iso_start, iso_end, time_lbl, html_body, cls
 ', cls, day_code, iso_start, iso_end, html_esc(time_lbl), html_body))
 }
 
+pk_tools_html <- function(note_key, ask_id, speaker, title_raw) {
+  clean_title <- str_replace_all(ifelse(is.na(title_raw), "", as.character(title_raw)), "_([^_]+)_", "\\1")
+  sprintf('
+        <div class="pk-interact-box">
+          <label class="pk-note-label">
+            <span>📝 My Private Note <em>(stored offline on this phone)</em></span>
+            <span class="pk-note-saved-hint" data-note-saved="%s" hidden>✓ Saved</span>
+          </label>
+          <textarea class="pk-note-input" data-note-id="%s" rows="2" placeholder="Jot down takeaways, ideas, or follow-up points for yourself…"></textarea>
+          <div class="pk-interact-actions">
+            <button type="button" class="pk-ask-btn" data-ask-id="%s" data-ask-note-key="%s" data-ask-speaker="%s" data-ask-title="%s">💬 Send Question / Note to %s</button>
+          </div>
+        </div>',
+    html_esc(note_key), html_esc(note_key),
+    html_esc(ask_id), html_esc(note_key), html_esc(speaker), html_esc(clean_title), html_esc(speaker))
+}
+
 emit_pk_plenary <- function(day_code, iso_start, iso_end, time_lbl, id, photo, badge, speaker, affil, title, body) {
   hay <- tolower(paste(id, speaker, title, affil, body, "plenary"))
+  tools_block <- pk_tools_html(id, toupper(id), speaker, title)
   cat(sprintf('
     <details class="pk-item is-plenary" id="%s" data-pk-id="%s" data-pk-kind="plenary" data-pk-day-item="%s" data-start="%s" data-end="%s" data-pk-search="%s">
       <summary class="pk-summary">
@@ -157,6 +384,7 @@ emit_pk_plenary <- function(day_code, iso_start, iso_end, time_lbl, id, photo, b
           <div class="pk-sum-top">
             <span class="pk-time">%s</span>
             <span class="pk-badge badge-amber">🎤 %s</span>
+            <span class="pk-badge pk-note-indicator" data-note-pill="%s" hidden>📝 Note</span>
           </div>
           <div class="pk-title">%s</div>
           <div class="pk-speaker-row">
@@ -169,12 +397,13 @@ emit_pk_plenary <- function(day_code, iso_start, iso_end, time_lbl, id, photo, b
       <div class="pk-details-body">
         <div class="pk-affils">%s</div>
         <div class="pk-abstract"><p>%s</p></div>
+        %s
       </div>
     </details>
 ', id, id, day_code, iso_start, iso_end, html_esc(hay),
-   html_esc(time_lbl), html_esc(badge), html_esc(title),
+   html_esc(time_lbl), html_esc(badge), id, html_esc(title),
    html_esc(photo), html_esc(speaker), html_esc(speaker),
-   id, html_esc(speaker), html_esc(affil), html_esc(body)))
+   id, html_esc(speaker), html_esc(affil), html_esc(body), tools_block))
 }
 
 emit_pk_session <- function(sid, day_code, date_iso) {
@@ -203,6 +432,7 @@ emit_pk_session <- function(sid, day_code, date_iso) {
     kw_html <- if (length(kw)) paste0('<div class="pk-keywords"><strong>Keywords:</strong> ', html_esc(paste(kw, collapse = " · ")), '</div>') else ""
     iso_s <- paste0(date_iso, "T", t$Time, ":00+01:00")
     iso_e <- paste0(date_iso, "T", t$End_time, ":00+01:00")
+    tools_block <- pk_tools_html(aid, t$Submission_ID, t$Presenter, t$Title)
 
     cat(sprintf('
       <details class="pk-item%s" id="%s" data-pk-id="%s" data-pk-kind="talk" data-pk-day-item="%s" data-start="%s" data-end="%s" data-pk-search="%s">
@@ -212,6 +442,7 @@ emit_pk_session <- function(sid, day_code, date_iso) {
               <span class="pk-time">%s</span>
               %s%s
               <span class="pk-id-tag">%s</span>
+              <span class="pk-badge pk-note-indicator" data-note-pill="%s" hidden>📝 Note</span>
             </div>
             <div class="pk-title">%s</div>
             <div class="pk-speaker"><strong>%s</strong> <span class="pk-country">· %s</span></div>
@@ -223,14 +454,15 @@ emit_pk_session <- function(sid, day_code, date_iso) {
           <div class="pk-affils">%s</div>
           <div class="pk-abstract">%s</div>
           %s
+          %s
         </div>
       </details>
 ', if (is_rs) " is-rising" else "", aid, aid, day_code, iso_s, iso_e, html_esc(hay),
-   html_esc(t$Time_range), rs_badge, stu_badge, html_esc(t$Submission_ID),
+   html_esc(t$Time_range), rs_badge, stu_badge, html_esc(t$Submission_ID), aid,
    html_sci(t$Title), html_esc(t$Presenter), html_esc(t$Country),
    aid, html_esc(t$Presenter), html_esc(t$Submission_ID),
    html_authors(t$Authors, t$Presenter), html_affils(t$Affiliations),
-   html_abstract(t$Abstract), kw_html))
+   html_abstract(t$Abstract), kw_html, tools_block))
   }
 
   cat('    </div>\n')
@@ -310,6 +542,7 @@ for (i in seq_len(nrow(posters))) {
   hay <- tolower(paste(p$Poster_no, p$Submission_ID, p$Presenter, p$Authors, p$Title, p$Country, p$Affiliations, p$Abstract, paste(kw, collapse = " ")))
   stu_badge <- if (is_stu) '<span class="pk-badge badge-stu">🎓 Student</span>' else ""
   kw_html <- if (length(kw)) paste0('<div class="pk-keywords"><strong>Keywords:</strong> ', html_esc(paste(kw, collapse = " · ")), '</div>') else ""
+  tools_block <- pk_tools_html(star_key, p$Submission_ID, p$Presenter, p$Title)
 
   cat(sprintf('
     <details class="pk-item is-poster" id="%s" data-pk-id="%s" data-pk-board="%s" data-pk-kind="poster" data-pk-search="%s">
@@ -319,6 +552,7 @@ for (i in seq_len(nrow(posters))) {
             <span class="pk-board-pill">%s</span>
             %s
             <span class="pk-id-tag">%s</span>
+            <span class="pk-badge pk-note-indicator" data-note-pill="%s" hidden>📝 Note</span>
           </div>
           <div class="pk-title">%s</div>
           <div class="pk-speaker"><strong>%s</strong> <span class="pk-country">· %s</span></div>
@@ -330,14 +564,15 @@ for (i in seq_len(nrow(posters))) {
         <div class="pk-affils">%s</div>
         <div class="pk-abstract">%s</div>
         %s
+        %s
       </div>
     </details>
 ', aid, star_key, html_esc(p$Poster_no), html_esc(hay),
-   html_esc(p$Poster_no), stu_badge, html_esc(p$Submission_ID),
+   html_esc(p$Poster_no), stu_badge, html_esc(p$Submission_ID), star_key,
    html_sci(p$Title), html_esc(p$Presenter), html_esc(p$Country),
    star_key, html_esc(p$Poster_no), html_esc(p$Presenter),
    html_authors(p$Authors, p$Presenter), html_affils(p$Affiliations),
-   html_abstract(p$Abstract), kw_html))
+   html_abstract(p$Abstract), kw_html, tools_block))
 }
 
 cat('  </section>\n')
@@ -348,13 +583,19 @@ cat('  </section>\n')
 cat('
   <section class="pk-view" id="pk-view-saved" hidden aria-label="Saved Schedule and Posters">
     <div class="pk-info-banner">
-      <div><strong>⭐ My Saved Talks &amp; Posters</strong><br><span style="font-size:0.84rem; color:#5A6E6E;">Stored privately on this phone so you can check your personal agenda anytime.</span></div>
-      <button type="button" class="pk-expand-btn" id="pkClearSaved" hidden>Clear all</button>
+      <div><strong>⭐ My Saved Talks, Posters &amp; Notes</strong><br><span style="font-size:0.84rem; color:#5A6E6E;">Stored privately on this phone — includes starred items and any talk/poster with a personal note.</span></div>
+      <button type="button" class="pk-expand-btn" id="pkClearSaved" hidden>Clear stars</button>
+    </div>
+    <div id="pkExportBar" class="pk-export-bar" hidden>
+      <span style="font-size:0.82rem;font-weight:700;color:#355252;margin-right:auto;">Export schedule &amp; notes:</span>
+      <button type="button" class="pk-export-btn" id="pkCopyNotesBtn">📋 Copy</button>
+      <button type="button" class="pk-export-btn" id="pkDownloadNotesBtn">💾 Download .txt</button>
+      <button type="button" class="pk-export-btn primary" id="pkEmailNotesBtn">✉️ Email to Myself</button>
     </div>
     <div id="pkSavedEmpty" class="pk-empty-state">
       <div style="font-size: 2rem; margin-bottom: 0.4rem;">☆</div>
-      <strong>No talks or posters saved yet</strong>
-      <p>Tap <strong>☆</strong> on any talk in <em>Schedule</em> or any board in <em>Posters</em> to build your personal checklist.</p>
+      <strong>No saved talks, posters, or notes yet</strong>
+      <p>Tap <strong>☆</strong> or write a <strong>📝 Private Note</strong> on any talk or poster to build your personal agenda.</p>
     </div>
     <div id="pkSavedList"></div>
   </section>
@@ -472,7 +713,7 @@ cat('
     <div class="pk-card">
       <h2>🎤 Presenter &amp; Poster Quick Specs</h2>
       <ul class="pk-compact-list">
-        <li>🗣️ <strong>Standard Oral Talk:</strong> <strong>12 min total</strong> (<strong>10 min talk + 2 min Q&amp;A</strong>). Upload slides (PDF or PPTX, 16:9) in the lecture hall before your session starts.</li>
+        <li>🗣️ <strong>Standard Oral Talk:</strong> <strong>12 min total</strong> (<strong>10 min talk + 2 min Q&amp;A</strong>). Upload slides (PDF or PPTX, 16:9) <a href="slides.html">online</a> by <strong>Tuesday 2 February 2027</strong>.</li>
         <li>🌟 <strong>Rising Stars Talk:</strong> <strong>20 min total</strong> (<strong>15 min talk + 5 min Q&amp;A</strong>), opening Sessions 2 &amp; 4 on Thursday.</li>
         <li>🖼️ <strong>Poster Presentation:</strong> <strong>A0 portrait / vertical</strong> (841 × 1189 mm). Find your board number (<strong>P01–P30</strong>) in the <em>Posters</em> tab; mounting supplies are provided on-site Wednesday afternoon &amp; Thursday 08:30–09:00.</li>
         <li>🏆 <strong>Student Awards:</strong> Best Student Oral &amp; Poster prizes announced Friday <strong>18:40–19:05</strong>.</li>
@@ -530,15 +771,99 @@ cat('
     </button>
   </nav>
 
+  <!-- DIALOG 1: SEND QUESTION / NOTE TO SPEAKER -->
+  <dialog id="pkAskDialog" class="pk-dialog" aria-labelledby="pkAskDlgTitle">
+    <form class="pk-dlg-inner" id="pkAskForm" method="dialog">
+      <div class="pk-dlg-hdr">
+        <h3 id="pkAskDlgTitle">💬 Message Speaker</h3>
+        <button type="button" class="pk-dlg-close" id="pkAskCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="pk-dlg-target" id="pkAskTargetSummary"></div>
+
+      <div class="pk-dlg-field">
+        <label for="pkSenderName">Your name *</label>
+        <input type="text" id="pkSenderName" required maxlength="100" placeholder="e.g. Jane Doe">
+      </div>
+      <div class="pk-dlg-field">
+        <label for="pkSenderEmail">Your email * <span style="font-weight:400;color:#5A6E6E;">(for the speaker&apos;s reply)</span></label>
+        <input type="email" id="pkSenderEmail" required maxlength="150" placeholder="jane.doe@university.edu">
+      </div>
+      <div class="pk-dlg-field">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+          <label for="pkAskMessage" style="margin-bottom:0.25rem;">Question or note *</label>
+          <button type="button" class="pk-dlg-chip" id="pkInsertNoteChip" hidden>📋 Insert my private note</button>
+        </div>
+        <textarea id="pkAskMessage" rows="4" required maxlength="3000" placeholder="Write your question, collaboration idea, or feedback…"></textarea>
+      </div>
+
+      <!-- Anti-bot honeypot -->
+      <div style="position:absolute;left:-9999px;opacity:0;pointer-events:none;" aria-hidden="true">
+        <label for="pkWebsiteHp">Leave blank</label>
+        <input type="text" id="pkWebsiteHp" tabindex="-1" autocomplete="off">
+      </div>
+
+      <label style="display:flex;align-items:center;gap:0.45rem;font-size:0.83rem;margin-bottom:0.85rem;cursor:pointer;">
+        <input type="checkbox" id="pkSendCopy" checked style="accent-color:#2A8A8A;">
+        <span>Send a copy of this message to my email too</span>
+      </label>
+
+      <button type="submit" class="pk-export-btn primary" id="pkAskSubmitBtn" style="width:100%;padding:0.65rem;font-size:0.93rem;">
+        ✉️ Send to Speaker
+      </button>
+      <div style="font-size:0.75rem;color:#5A6E6E;margin-top:0.5rem;text-align:center;">
+        Delivered privately via ECOFLOR 2027 without exposing speaker emails; hitting Reply answers you directly.
+      </div>
+      <div id="pkAskStatus" class="pk-dlg-status" hidden role="status" aria-live="polite"></div>
+    </form>
+  </dialog>
+
+  <!-- DIALOG 2: EMAIL MY SAVED SCHEDULE & NOTES TO MYSELF -->
+  <dialog id="pkEmailNotesDialog" class="pk-dialog" aria-labelledby="pkEmailNotesTitle">
+    <form class="pk-dlg-inner" id="pkEmailNotesForm" method="dialog">
+      <div class="pk-dlg-hdr">
+        <h3 id="pkEmailNotesTitle">✉️ Email My Schedule &amp; Notes</h3>
+        <button type="button" class="pk-dlg-close" id="pkEmailNotesCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <p style="font-size:0.85rem;color:#4E6363;margin:0 0 0.8rem;">
+        Send all your starred talks/posters and personal notes to your inbox in one clean summary.
+      </p>
+      <div class="pk-dlg-field">
+        <label for="pkNotesRecipientEmail">Your email address *</label>
+        <input type="email" id="pkNotesRecipientEmail" required maxlength="150" placeholder="jane.doe@university.edu">
+      </div>
+      <button type="submit" class="pk-export-btn primary" id="pkEmailNotesSubmitBtn" style="width:100%;padding:0.65rem;font-size:0.93rem;">
+        📨 Send Summary to My Inbox
+      </button>
+      <div id="pkEmailNotesStatus" class="pk-dlg-status" hidden role="status" aria-live="polite"></div>
+    </form>
+  </dialog>
+
 </div>
 
 <script>
 (function() {
+  const GAS_URL = "https://script.google.com/macros/s/AKfycby5XOhgjSLh1koUSIuSiEL1WyEAOtRXNuaMDey_A20QrQf3tZO2kr3ORvI3jnCBCLOq/exec";
   const STORAGE_KEY = "ecoflor2027_pocket_saved_v1";
+  const NOTES_KEY = "ecoflor2027_pocket_notes_v1";
+  const SENDER_KEY = "ecoflor2027_pocket_sender_v1";
+
   let saved = new Set();
+  let notes = {};
+  let senderProfile = { name: "", email: "" };
+
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     if (Array.isArray(raw)) saved = new Set(raw);
+  } catch (_) {}
+  try {
+    const rawNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+    if (rawNotes && typeof rawNotes === "object") notes = rawNotes;
+  } catch (_) {}
+  try {
+    const rawSender = JSON.parse(localStorage.getItem(SENDER_KEY) || "{}");
+    if (rawSender && typeof rawSender === "object") {
+      senderProfile = { name: rawSender.name || "", email: rawSender.email || "" };
+    }
   } catch (_) {}
 
   const views = {
@@ -557,12 +882,61 @@ cat('
   const savedList = document.getElementById("pkSavedList");
   const savedEmpty = document.getElementById("pkSavedEmpty");
   const clearSavedBtn = document.getElementById("pkClearSaved");
+  const exportBar = document.getElementById("pkExportBar");
 
   let activeTab = "schedule";
   let activeDay = "all";
+  let activeAskMeta = null;
 
   function persistSaved() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(saved))); } catch (_) {}
+  }
+
+  function persistNotes() {
+    try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch (_) {}
+  }
+
+  function persistSender(name, email) {
+    senderProfile = { name: name || "", email: email || "" };
+    try { localStorage.setItem(SENDER_KEY, JSON.stringify(senderProfile)); } catch (_) {}
+  }
+
+  function hasNote(id) {
+    return Boolean(id && notes[id] && String(notes[id]).trim() !== "");
+  }
+
+  function getSavedOrNotedIds() {
+    const union = new Set(saved);
+    Object.keys(notes).forEach(k => {
+      if (hasNote(k)) union.add(k);
+    });
+    return union;
+  }
+
+  function syncNotesUI(changedId, sourceTextarea) {
+    document.querySelectorAll(".pk-note-input").forEach(ta => {
+      const id = ta.getAttribute("data-note-id");
+      if (changedId && id !== changedId) return;
+      if (ta !== sourceTextarea) {
+        ta.value = notes[id] || "";
+      }
+    });
+    document.querySelectorAll("[data-note-pill]").forEach(pill => {
+      const id = pill.getAttribute("data-note-pill");
+      if (changedId && id !== changedId) return;
+      pill.hidden = !hasNote(id);
+    });
+    updateSavedCounter();
+  }
+
+  function updateSavedCounter() {
+    const total = getSavedOrNotedIds().size;
+    if (savedBadge) {
+      savedBadge.textContent = String(total);
+      savedBadge.hidden = total === 0;
+    }
+    if (clearSavedBtn) clearSavedBtn.hidden = saved.size === 0;
+    if (exportBar) exportBar.hidden = total === 0;
   }
 
   function syncStarsUI() {
@@ -573,31 +947,36 @@ cat('
       btn.textContent = on ? "★" : "☆";
       btn.classList.toggle("is-saved", on);
     });
-    if (savedBadge) {
-      savedBadge.textContent = String(saved.size);
-      savedBadge.hidden = saved.size === 0;
-    }
-    if (clearSavedBtn) clearSavedBtn.hidden = saved.size === 0;
+    updateSavedCounter();
     if (activeTab === "saved") renderSavedView();
   }
 
   function renderSavedView() {
     if (!savedList || !savedEmpty) return;
     savedList.innerHTML = "";
-    if (saved.size === 0) {
+    const keepIds = getSavedOrNotedIds();
+    if (keepIds.size === 0) {
       savedEmpty.hidden = false;
+      if (exportBar) exportBar.hidden = true;
       return;
     }
     savedEmpty.hidden = true;
+    if (exportBar) exportBar.hidden = false;
 
     // Clone matching originals in programme order (talks/plenaries first, then posters)
     const originals = Array.from(document.querySelectorAll("#pk-view-schedule .pk-item, #pk-view-posters .pk-item"))
-      .filter(el => saved.has(el.getAttribute("data-pk-id")));
+      .filter(el => keepIds.has(el.getAttribute("data-pk-id")));
 
     originals.forEach(orig => {
+      const id = orig.getAttribute("data-pk-id");
       const clone = orig.cloneNode(true);
       clone.removeAttribute("id");
       clone.style.display = "";
+      if (hasNote(id)) clone.open = true;
+      const ta = clone.querySelector(".pk-note-input");
+      if (ta) ta.value = notes[id] || "";
+      const pill = clone.querySelector("[data-note-pill]");
+      if (pill) pill.hidden = !hasNote(id);
       savedList.appendChild(clone);
     });
   }
@@ -618,10 +997,291 @@ cat('
     btn.addEventListener("click", () => switchTab(btn.getAttribute("data-pk-tab")));
   });
 
+  // Auto-save private notes on typing
+  document.addEventListener("input", e => {
+    const ta = e.target.closest(".pk-note-input");
+    if (!ta) return;
+    const id = ta.getAttribute("data-note-id");
+    if (!id) return;
+    const val = ta.value;
+    if (val.trim() === "") {
+      delete notes[id];
+    } else {
+      notes[id] = val;
+    }
+    persistNotes();
+    syncNotesUI(id, ta);
+    document.querySelectorAll(`[data-note-saved="${id}"]`).forEach(hint => {
+      hint.hidden = false;
+      clearTimeout(hint._hideTimer);
+      hint._hideTimer = setTimeout(() => { hint.hidden = true; }, 1600);
+    });
+  });
+
+  // Dialogs: Ask Speaker & Email Notes to Myself
+  const askDialog = document.getElementById("pkAskDialog");
+  const askForm = document.getElementById("pkAskForm");
+  const askCloseBtn = document.getElementById("pkAskCloseBtn");
+  const askTargetSummary = document.getElementById("pkAskTargetSummary");
+  const senderNameInput = document.getElementById("pkSenderName");
+  const senderEmailInput = document.getElementById("pkSenderEmail");
+  const askMessageInput = document.getElementById("pkAskMessage");
+  const insertNoteChip = document.getElementById("pkInsertNoteChip");
+  const websiteHpInput = document.getElementById("pkWebsiteHp");
+  const sendCopyInput = document.getElementById("pkSendCopy");
+  const askSubmitBtn = document.getElementById("pkAskSubmitBtn");
+  const askStatus = document.getElementById("pkAskStatus");
+
+  function openAskDialog(meta) {
+    activeAskMeta = meta;
+    askTargetSummary.innerHTML =
+      "<strong>To:</strong> " + escHtml(meta.speaker) + " (<code>" + escHtml(meta.askId) + "</code>)<br>" +
+      "<span>" + escHtml(meta.title) + "</span>";
+    senderNameInput.value = senderProfile.name || "";
+    senderEmailInput.value = senderProfile.email || "";
+    askMessageInput.value = "";
+    websiteHpInput.value = "";
+    askStatus.hidden = true;
+    const existingNote = (notes[meta.noteKey] || "").trim();
+    insertNoteChip.hidden = !existingNote;
+    if (typeof askDialog.showModal === "function") {
+      askDialog.showModal();
+    } else {
+      askDialog.setAttribute("open", "");
+    }
+    setTimeout(() => {
+      if (!senderNameInput.value) senderNameInput.focus();
+      else if (!senderEmailInput.value) senderEmailInput.focus();
+      else askMessageInput.focus();
+    }, 40);
+  }
+
+  function closeDialog(dlg) {
+    if (!dlg) return;
+    if (typeof dlg.close === "function") dlg.close();
+    else dlg.removeAttribute("open");
+  }
+
+  if (askCloseBtn) askCloseBtn.addEventListener("click", () => closeDialog(askDialog));
+  if (askDialog) {
+    askDialog.addEventListener("click", e => {
+      if (e.target === askDialog) closeDialog(askDialog);
+    });
+  }
+
+  if (insertNoteChip) {
+    insertNoteChip.addEventListener("click", () => {
+      if (!activeAskMeta) return;
+      const n = (notes[activeAskMeta.noteKey] || "").trim();
+      if (!n) return;
+      askMessageInput.value = askMessageInput.value
+        ? askMessageInput.value.trim() + "\\n\\n" + n
+        : n;
+      askMessageInput.focus();
+    });
+  }
+
+  function escHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  if (askForm) {
+    askForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!activeAskMeta) return;
+      const sName = senderNameInput.value.trim();
+      const sEmail = senderEmailInput.value.trim();
+      const msg = askMessageInput.value.trim();
+      if (!sName || !sEmail || !msg) return;
+
+      persistSender(sName, sEmail);
+      askSubmitBtn.disabled = true;
+      const origTxt = askSubmitBtn.textContent;
+      askSubmitBtn.textContent = "⏳ Sending…";
+      askStatus.className = "pk-dlg-status wait";
+      askStatus.textContent = "Sending your message to " + activeAskMeta.speaker + "…";
+      askStatus.hidden = false;
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "messageSpeaker",
+            Submission_ID: activeAskMeta.askId,
+            Sender_name: sName,
+            Sender_email: sEmail,
+            Message: msg,
+            Send_copy: sendCopyInput.checked,
+            Website_hp: websiteHpInput.value,
+          }),
+        });
+        const out = await res.json();
+        if (!out || !out.ok) {
+          throw new Error((out && out.error) || "Could not send message right now.");
+        }
+        askStatus.className = "pk-dlg-status ok";
+        askStatus.textContent = "✅ Sent to " + activeAskMeta.speaker + "! Any reply will arrive directly at " + sEmail + ".";
+        askMessageInput.value = "";
+        setTimeout(() => closeDialog(askDialog), 1800);
+      } catch (err) {
+        askStatus.className = "pk-dlg-status err";
+        askStatus.textContent = "Could not send: " + err.message;
+      } finally {
+        askSubmitBtn.disabled = false;
+        askSubmitBtn.textContent = origTxt;
+      }
+    });
+  }
+
+  // Build plain-text export of saved talks/posters & private notes
+  function buildNotesExportText() {
+    const keepIds = getSavedOrNotedIds();
+    const originals = Array.from(document.querySelectorAll("#pk-view-schedule .pk-item, #pk-view-posters .pk-item"))
+      .filter(el => keepIds.has(el.getAttribute("data-pk-id")));
+    if (!originals.length) return "";
+
+    const lines = [
+      "ECOFLOR 2027 (3–6 Feb 2027, Prague) — My Saved Schedule & Personal Notes",
+      "========================================================================",
+      "",
+    ];
+
+    originals.forEach((el, idx) => {
+      const id = el.getAttribute("data-pk-id") || "";
+      const kind = el.getAttribute("data-pk-kind") || "";
+      const board = el.getAttribute("data-pk-board") || "";
+      const time = el.querySelector(".pk-time")?.textContent.trim() || "";
+      const title = el.querySelector(".pk-title")?.textContent.trim() || "";
+      const speaker = el.querySelector(".pk-speaker strong, .pk-speaker-row strong")?.textContent.trim() || "";
+      const dayCode = el.getAttribute("data-pk-day-item") || "";
+      const dayLabel = { wed: "Wed 3 Feb", thu: "Thu 4 Feb", fri: "Fri 5 Feb", sat: "Sat 6 Feb" }[dayCode] || "";
+      const slotHdr = kind === "poster"
+        ? `Poster ${board} (${id.toUpperCase()})`
+        : `${[dayLabel, time].filter(Boolean).join(" · ")} (${id.toUpperCase()})`;
+
+      lines.push(`${idx + 1}. [${slotHdr}] ${saved.has(id) ? "★ " : ""}${title}`);
+      if (speaker) lines.push(`   Speaker: ${speaker}`);
+      if (hasNote(id)) {
+        lines.push(`   My note: ${String(notes[id]).trim().replace(/\\n/g, "\\n            ")}`);
+      }
+      lines.push("");
+    });
+
+    lines.push("Generated from ECOFLOR 2027 Pocket Guide: https://pollination-ecology-group.github.io/ECOFLOR2027/pocket.html");
+    return lines.join("\\n");
+  }
+
+  const copyNotesBtn = document.getElementById("pkCopyNotesBtn");
+  const downloadNotesBtn = document.getElementById("pkDownloadNotesBtn");
+  const emailNotesBtn = document.getElementById("pkEmailNotesBtn");
+  const emailNotesDialog = document.getElementById("pkEmailNotesDialog");
+  const emailNotesForm = document.getElementById("pkEmailNotesForm");
+  const emailNotesCloseBtn = document.getElementById("pkEmailNotesCloseBtn");
+  const notesRecipientInput = document.getElementById("pkNotesRecipientEmail");
+  const emailNotesSubmitBtn = document.getElementById("pkEmailNotesSubmitBtn");
+  const emailNotesStatus = document.getElementById("pkEmailNotesStatus");
+
+  if (copyNotesBtn) {
+    copyNotesBtn.addEventListener("click", async () => {
+      const txt = buildNotesExportText();
+      if (!txt) return;
+      await navigator.clipboard.writeText(txt);
+      const orig = copyNotesBtn.textContent;
+      copyNotesBtn.textContent = "✓ Copied!";
+      setTimeout(() => { copyNotesBtn.textContent = orig; }, 1600);
+    });
+  }
+
+  if (downloadNotesBtn) {
+    downloadNotesBtn.addEventListener("click", () => {
+      const txt = buildNotesExportText();
+      if (!txt) return;
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ECOFLOR_2027_My_Notes.txt";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  if (emailNotesBtn) {
+    emailNotesBtn.addEventListener("click", () => {
+      notesRecipientInput.value = senderProfile.email || "";
+      emailNotesStatus.hidden = true;
+      if (typeof emailNotesDialog.showModal === "function") emailNotesDialog.showModal();
+      else emailNotesDialog.setAttribute("open", "");
+      setTimeout(() => notesRecipientInput.focus(), 40);
+    });
+  }
+  if (emailNotesCloseBtn) emailNotesCloseBtn.addEventListener("click", () => closeDialog(emailNotesDialog));
+  if (emailNotesDialog) {
+    emailNotesDialog.addEventListener("click", e => {
+      if (e.target === emailNotesDialog) closeDialog(emailNotesDialog);
+    });
+  }
+  if (emailNotesForm) {
+    emailNotesForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const rec = notesRecipientInput.value.trim();
+      const txt = buildNotesExportText();
+      if (!rec || !txt) return;
+      persistSender(senderProfile.name, rec);
+      emailNotesSubmitBtn.disabled = true;
+      const orig = emailNotesSubmitBtn.textContent;
+      emailNotesSubmitBtn.textContent = "⏳ Sending…";
+      emailNotesStatus.className = "pk-dlg-status wait";
+      emailNotesStatus.textContent = "Sending your schedule & notes…";
+      emailNotesStatus.hidden = false;
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "emailMyNotes",
+            Recipient_email: rec,
+            Notes_text: txt,
+            Website_hp: "",
+          }),
+        });
+        const out = await res.json();
+        if (!out || !out.ok) throw new Error((out && out.error) || "Could not send email.");
+        emailNotesStatus.className = "pk-dlg-status ok";
+        emailNotesStatus.textContent = "✅ Sent to " + rec + "!";
+        setTimeout(() => closeDialog(emailNotesDialog), 1600);
+      } catch (err) {
+        emailNotesStatus.className = "pk-dlg-status err";
+        emailNotesStatus.textContent = "Could not send: " + err.message;
+      } finally {
+        emailNotesSubmitBtn.disabled = false;
+        emailNotesSubmitBtn.textContent = orig;
+      }
+    });
+  }
+
   document.addEventListener("click", e => {
     const jump = e.target.closest("[data-jump-tab]");
     if (jump) {
       switchTab(jump.getAttribute("data-jump-tab"));
+      return;
+    }
+    const askBtn = e.target.closest(".pk-ask-btn");
+    if (askBtn) {
+      e.preventDefault();
+      openAskDialog({
+        askId: askBtn.getAttribute("data-ask-id") || "",
+        noteKey: askBtn.getAttribute("data-ask-note-key") || "",
+        speaker: askBtn.getAttribute("data-ask-speaker") || "Speaker",
+        title: askBtn.getAttribute("data-ask-title") || "",
+      });
       return;
     }
     const star = e.target.closest(".pk-star-btn");
@@ -787,6 +1447,7 @@ cat('
     if (pill) pill.click();
   }
 
+  syncNotesUI();
   syncStarsUI();
   updateLiveStatus();
   handleHash();

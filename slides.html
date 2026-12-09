@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECOFLOR 2027 – Presentation Upload &amp; AV Checklist</title>
+  <link rel="icon" href="images/logos/logo2027.png">
+  <style>
+    :root {
+      --eco-teal: #2A8A8A;
+      --eco-teal-dark: #1E6868;
+      --eco-teal-nav: #5B9E9E;
+      --eco-teal-light: #E6F5F5;
+      --eco-purple: #7B4FB0;
+      --eco-amber: #C48920;
+      --eco-amber-bg: #FEF6E6;
+      --eco-red: #C62828;
+      --eco-red-bg: #FDECEC;
+      --eco-green: #1E7E46;
+      --eco-green-bg: #E8F7EE;
+      --eco-bg: #F6F9F9;
+      --eco-card: #FFFFFF;
+      --eco-ink: #1A2B2B;
+      --eco-muted: #556B6B;
+      --eco-border: #D4E3E3;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--eco-bg);
+      color: var(--eco-ink);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      background: var(--eco-teal-nav);
+      color: #fff;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.08rem;
+    }
+
+    .topbar-brand img {
+      height: 34px;
+      width: auto;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.92);
+      padding: 2px;
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .nav-pill:hover, .nav-pill.is-active {
+      background: #fff;
+      color: var(--eco-teal-dark);
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 1.75rem auto 3rem;
+      padding: 0 1.1rem;
+    }
+
+    .container.wide {
+      max-width: 1120px;
+    }
+
+    .card {
+      background: var(--eco-card);
+      border: 1px solid var(--eco-border);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.6rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 3px 12px rgba(26, 43, 43, 0.04);
+    }
+
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.65rem;
+      color: var(--eco-ink);
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+      color: var(--eco-teal-dark);
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--eco-muted);
+      font-size: 0.96rem;
+    }
+
+    .deadline-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+      padding: 0.42rem 0.85rem;
+      background: var(--eco-amber-bg);
+      border: 1px solid #F0D290;
+      color: #7D5408;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .lookup-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.65rem;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .lookup-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .hint {
+      font-size: 0.83rem;
+      color: var(--eco-muted);
+      margin-top: 0.25rem;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid #BCCECE;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--eco-ink);
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--eco-teal);
+      border-color: var(--eco-teal);
+    }
+
+    .or-divider {
+      text-align: center;
+      margin: 0.95rem 0;
+      color: var(--eco-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.68rem 1.25rem;
+      border-radius: 8px;
+      border: none;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: var(--eco-teal);
+      color: #fff;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--eco-teal-dark); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: #EAF2F2;
+      color: var(--eco-ink);
+      border: 1px solid var(--eco-border);
+    }
+
+    .btn-secondary:hover:not(:disabled) { background: #DCEAEA; }
+
+    .talk-summary {
+      background: var(--eco-teal-light);
+      border-left: 4px solid var(--eco-teal);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      margin-top: 1rem;
+    }
+
+    .talk-summary-row {
+      margin: 0.22rem 0;
+      font-size: 0.93rem;
+    }
+
+    .already-uploaded-note {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      background: var(--eco-green-bg);
+      border: 1px solid #B7E2C6;
+      color: var(--eco-green);
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    fieldset {
+      border: none;
+      padding: 0;
+      margin: 0 0 1.25rem;
+    }
+
+    legend {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 0.55rem;
+      color: var(--eco-ink);
+    }
+
+    .consent-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 640px) {
+      .consent-options { grid-template-columns: 1fr; }
+    }
+
+    .consent-card {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.95rem 1rem;
+      border: 2px solid var(--eco-border);
+      border-radius: 10px;
+      cursor: pointer;
+      background: #fff;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .consent-card:hover {
+      border-color: #9BBABA;
+    }
+
+    .consent-card input[type="radio"] {
+      margin-top: 0.22rem;
+      accent-color: var(--eco-teal);
+      transform: scale(1.15);
+    }
+
+    .consent-card.yes:has(input:checked) {
+      border-color: var(--eco-green);
+      background: var(--eco-green-bg);
+    }
+
+    .consent-card.no:has(input:checked) {
+      border-color: var(--eco-red);
+      background: var(--eco-red-bg);
+    }
+
+    .consent-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      display: block;
+    }
+
+    .consent-desc {
+      font-size: 0.83rem;
+      color: var(--eco-muted);
+      display: block;
+      margin-top: 0.18rem;
+    }
+
+    .dropzone {
+      border: 2px dashed #9ABABA;
+      border-radius: 10px;
+      padding: 1.5rem 1.2rem;
+      text-align: center;
+      background: #FAFDFD;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--eco-teal);
+      background: var(--eco-teal-light);
+    }
+
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    .selected-file-pill {
+      display: inline-block;
+      margin-top: 0.65rem;
+      padding: 0.38rem 0.8rem;
+      background: var(--eco-teal-light);
+      color: var(--eco-teal-dark);
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      margin: 1rem 0;
+      padding: 0.75rem 0.9rem;
+      background: #F4F8F8;
+      border-radius: 8px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      margin-top: 0.22rem;
+      accent-color: var(--eco-teal);
+      transform: scale(1.15);
+    }
+
+    .alert {
+      padding: 0.9rem 1.05rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      font-size: 0.92rem;
+    }
+
+    .alert.error {
+      background: var(--eco-red-bg);
+      border: 1px solid #F1B5B5;
+      color: var(--eco-red);
+    }
+
+    .alert.success {
+      background: var(--eco-green-bg);
+      border: 1px solid #B2DFC4;
+      color: #145931;
+    }
+
+    .alert.warn {
+      background: var(--eco-amber-bg);
+      border: 1px solid #F0D290;
+      color: #7D5408;
+    }
+
+    /* ── AV CHECKLIST VIEW ─────────────────────────────────────────────────── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .kpi-box {
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--eco-border);
+      background: #FAFDFD;
+    }
+
+    .kpi-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .kpi-lbl {
+      font-size: 0.8rem;
+      color: var(--eco-muted);
+      font-weight: 600;
+    }
+
+    .av-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .av-toolbar select {
+      width: auto;
+      min-width: 190px;
+    }
+
+    .session-block {
+      background: #fff;
+      border: 1px solid var(--eco-border);
+      border-radius: var(--radius);
+      margin-bottom: 1.35rem;
+      overflow: hidden;
+    }
+
+    .session-header {
+      background: #EEF6F6;
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--eco-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .session-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--eco-ink);
+    }
+
+    .session-meta {
+      font-size: 0.86rem;
+      color: var(--eco-muted);
+      font-weight: 600;
+    }
+
+    .av-table-wrap {
+      overflow-x: auto;
+    }
+
+    table.av-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.av-table th,
+    table.av-table td {
+      padding: 0.62rem 0.8rem;
+      border-bottom: 1px solid #E6EFEF;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.av-table th {
+      background: #FAFDFD;
+      font-weight: 700;
+      color: var(--eco-muted);
+      font-size: 0.79rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    table.av-table tr.row-norec {
+      background: #FFF6F6;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-rec-yes {
+      background: var(--eco-green-bg);
+      color: var(--eco-green);
+      border: 1px solid #B7E2C6;
+    }
+
+    .badge-rec-no {
+      background: var(--eco-red);
+      color: #fff;
+    }
+
+    .badge-pending {
+      background: #EFEFEF;
+      color: #666;
+    }
+
+    .badge-av {
+      background: #EFE6FA;
+      color: var(--eco-purple);
+      border: 1px solid #D5BEF0;
+      margin-top: 0.25rem;
+    }
+
+    .badge-rs {
+      background: var(--eco-amber-bg);
+      color: #8A5B07;
+      border: 1px solid #F0D290;
+    }
+
+    .print-check {
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--eco-muted);
+      font-size: 0.84rem;
+      padding: 1.5rem 1rem 2.5rem;
+    }
+
+    footer a { color: var(--eco-teal); }
+
+    @media print {
+      body { background: #fff; font-size: 10.5pt; }
+      .topbar, .no-print, footer { display: none !important; }
+      .container, .container.wide { max-width: 100%; margin: 0; padding: 0; }
+      .session-block {
+        border: 1px solid #999;
+        border-radius: 0;
+        margin-bottom: 14pt;
+        break-inside: avoid;
+        page-break-after: always;
+      }
+      .session-block:last-child { page-break-after: auto; }
+      .badge-rec-no {
+        border: 2px solid #000 !important;
+        color: #000 !important;
+        background: #FFDADA !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-check {
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        border: 1.5px solid #333;
+        margin-right: 4px;
+        vertical-align: middle;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">
+      <img src="images/logos/logo2027.png" alt="ECOFLOR 2027">
+      <span>ECOFLOR 2027 · Praha</span>
+    </a>
+    <nav class="topbar-nav" aria-label="Page navigation">
+      <button type="button" class="nav-pill is-active" id="tabUploadBtn">📤 Speaker Slide Upload</button>
+      <button type="button" class="nav-pill" id="tabAvBtn">📋 Session AV &amp; Recording Checklist</button>
+      <a class="nav-pill" href="Ecoflor_2027_programme.html">📅 Programme</a>
+    </nav>
+  </header>
+
+  <!-- ═══════════════════════ SPEAKER UPLOAD VIEW ═══════════════════════ -->
+  <main class="container" id="uploadView">
+    <div class="card">
+      <h1>Presentation Upload &amp; Recording Permission</h1>
+      <p class="lead">
+        For all accepted <strong>Oral</strong> (10 + 2 min) and <strong>Rising Stars</strong> (15 + 5 min) talks.
+        Files are automatically named and placed into your session's lecture-hall folder in speaking order.
+      </p>
+      <div class="deadline-banner">
+        ⏰ Upload deadline: Tuesday 2 February 2027 (23:59 CET) — you can re-upload an updated file anytime before the deadline.
+      </div>
+    </div>
+
+    <!-- Step 1: Identify Talk -->
+    <section class="card" aria-labelledby="step1Heading">
+      <h2 id="step1Heading">1. Find Your Presentation</h2>
+
+      <label for="subIdInput">Enter your Submission ID (from your acceptance email)</label>
+      <div class="lookup-grid">
+        <input type="text" id="subIdInput" placeholder="e.g. EF27-042" autocomplete="off">
+        <button type="button" class="btn" id="lookupBtn">Find My Talk</button>
+      </div>
+
+      <div class="or-divider">— or select from the programme —</div>
+
+      <label for="talkSelect">Choose your session &amp; name</label>
+      <select id="talkSelect">
+        <option value="">Loading accepted talks…</option>
+      </select>
+
+      <div id="lookupError" class="alert error" hidden role="alert"></div>
+
+      <div id="talkSummary" class="talk-summary" hidden aria-live="polite">
+        <div class="talk-summary-row"><strong>Speaker:</strong> <span id="sumSpeaker"></span> (<code id="sumId"></code>)</div>
+        <div class="talk-summary-row"><strong>Format:</strong> <span id="sumFormat"></span></div>
+        <div class="talk-summary-row"><strong>Title:</strong> <span id="sumTitle"></span></div>
+        <div class="talk-summary-row"><strong>Scheduled slot:</strong> <span id="sumSlot"></span></div>
+        <div id="sumAlreadyUploaded" class="already-uploaded-note" hidden></div>
+      </div>
+    </section>
+
+    <!-- Step 2 & 3: Consent + File Upload -->
+    <form class="card" id="uploadForm" hidden>
+      <h2>2. Recording Permission &amp; Slide File</h2>
+
+      <fieldset>
+        <legend>May we record your presentation? *</legend>
+        <div class="consent-options">
+          <label class="consent-card yes">
+            <input type="radio" name="recordingConsent" value="YES" required>
+            <span>
+              <span class="consent-title">✅ Yes — you may record my talk</span>
+              <span class="consent-desc">I agree that my talk may be recorded and shared with the EcoFlor community after the meeting.</span>
+            </span>
+          </label>
+          <label class="consent-card no">
+            <input type="radio" name="recordingConsent" value="NO" required>
+            <span>
+              <span class="consent-title">🛑 No — please DO NOT record my talk</span>
+              <span class="consent-desc">Our lecture-hall AV team will pause recording before your presentation starts.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Presentation file (16:9 widescreen — <code>.pptx</code> or <code>.pdf</code>) *</legend>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose presentation file">
+          <input type="file" id="slideFileInput" accept=".pdf,.pptx,.ppt,.ppsx,.key">
+          <div style="font-size:1.75rem;margin-bottom:0.25rem;" aria-hidden="true">📂</div>
+          <div><strong>Click to choose your file</strong> or drag &amp; drop it here</div>
+          <div class="hint">Accepted formats: <code>.pptx</code> or <code>.pdf</code> (16:9 aspect ratio recommended · direct upload up to 35 MB)</div>
+          <div id="selectedFilePill" class="selected-file-pill" hidden></div>
+        </div>
+
+        <div id="largeFileBox" style="margin-top:0.9rem;" hidden>
+          <label for="externalUrlInput">Download link for large files (&gt; 35 MB, e.g. high-res embedded video)</label>
+          <input type="url" id="externalUrlInput" placeholder="https://drive.google.com/... or Dropbox / OneDrive / WeTransfer link">
+          <div class="hint">Make sure link sharing is set to "Anyone with the link can view/download".</div>
+        </div>
+        <div style="margin-top:0.45rem;">
+          <button type="button" class="btn btn-secondary" id="toggleExternalLinkBtn" style="padding:0.35rem 0.7rem;font-size:0.8rem;">
+            My file is larger than 35 MB — paste a cloud link instead
+          </button>
+        </div>
+      </fieldset>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="hasAudioVideoInput">
+        <span>
+          <strong>🔊 My presentation contains embedded audio or video</strong><br>
+          <span class="hint">Helps our lecture-hall technician test sound playback before your session starts.</span>
+        </span>
+      </label>
+
+      <div style="margin-bottom:1.2rem;">
+        <label for="speakerNotesInput">Optional note for the lecture-hall AV team</label>
+        <input type="text" id="speakerNotesInput" maxlength="250" placeholder="e.g. Video with sound on slide 6, or font/layout note">
+      </div>
+
+      <button type="submit" class="btn" id="submitUploadBtn" style="width:100%;padding:0.85rem;font-size:1.02rem;">
+        📤 Upload Presentation &amp; Save Recording Preference
+      </button>
+
+      <div id="uploadStatusMsg" class="alert" hidden role="status" aria-live="polite"></div>
+    </form>
+  </main>
+
+  <!-- ═══════════════════════ AV & RECORDING CHECKLIST VIEW ═══════════════════════ -->
+  <main class="container wide" id="avView" hidden>
+    <div class="card no-print">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.75rem;">
+        <div>
+          <h1>Lecture-Hall AV &amp; Recording Checklist</h1>
+          <p class="lead">Live overview of uploaded presentation files, chronological slot numbers, and speaker recording permissions across Sessions 1–8.</p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <a id="driveFolderBtn" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>📁 Open Google Drive Folder</a>
+          <button type="button" class="btn btn-secondary" id="refreshAvBtn">🔄 Refresh</button>
+          <button type="button" class="btn" id="printAvBtn">🖨️ Print Session Sheets</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiUploaded">—</div>
+          <div class="kpi-lbl">Slides Uploaded</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiMissing" style="color:var(--eco-amber);">—</div>
+          <div class="kpi-lbl">Still Missing</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiRecYes" style="color:var(--eco-green);">—</div>
+          <div class="kpi-lbl">🟢 Record: YES</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiRecNo" style="color:var(--eco-red);">—</div>
+          <div class="kpi-lbl">🛑 DO NOT RECORD</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiAv" style="color:var(--eco-purple);">—</div>
+          <div class="kpi-lbl">🔊 Audio / Video</div>
+        </div>
+      </div>
+
+      <div class="av-toolbar">
+        <select id="avSessionFilter" aria-label="Filter by session">
+          <option value="ALL">All 8 Oral Sessions</option>
+        </select>
+        <select id="avStatusFilter" aria-label="Filter by upload or recording status">
+          <option value="ALL">All talks</option>
+          <option value="MISSING">⏳ Missing slides only</option>
+          <option value="UPLOADED">✅ Uploaded only</option>
+          <option value="NOREC">🛑 DO NOT RECORD only</option>
+          <option value="AV">🔊 Has Audio/Video only</option>
+        </select>
+        <button type="button" class="btn btn-secondary" id="copyMissingIdsBtn" style="font-size:0.85rem;padding:0.5rem 0.85rem;">
+          📋 Copy Missing IDs &amp; Names
+        </button>
+      </div>
+    </div>
+
+    <div id="avSessionsContainer">
+      <div class="card">Loading session schedule…</div>
+    </div>
+  </main>
+
+  <footer>
+    <strong>ECOFLOR 2027</strong> · 3–6 February 2027 · Faculty of Science, Charles University, Viničná 7, Prague<br>
+    Questions or trouble uploading? Email <a href="mailto:ecoflor2027@googlegroups.com">ecoflor2027@googlegroups.com</a>
+  </footer>
+
+  <script>
+    // Google Apps Script Web App endpoint (override via ?gas=... if needed)
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycby5XOhgjSLh1koUSIuSiEL1WyEAOtRXNuaMDey_A20QrQf3tZO2kr3ORvI3jnCBCLOq/exec";
+    const MAX_DIRECT_BYTES = 35 * 1024 * 1024; // 35 MB safe raw file limit for GAS 50 MB base64 POST
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const GAS_URL = urlParams.get("gas") || DEFAULT_GAS_URL;
+
+    let cachedListData = null;
+    let currentTalk = null;
+    let selectedFile = null;
+
+    // Elements
+    const tabUploadBtn = document.getElementById("tabUploadBtn");
+    const tabAvBtn = document.getElementById("tabAvBtn");
+    const uploadView = document.getElementById("uploadView");
+    const avView = document.getElementById("avView");
+
+    const subIdInput = document.getElementById("subIdInput");
+    const lookupBtn = document.getElementById("lookupBtn");
+    const talkSelect = document.getElementById("talkSelect");
+    const lookupError = document.getElementById("lookupError");
+    const talkSummary = document.getElementById("talkSummary");
+    const uploadForm = document.getElementById("uploadForm");
+
+    const dropzone = document.getElementById("dropzone");
+    const slideFileInput = document.getElementById("slideFileInput");
+    const selectedFilePill = document.getElementById("selectedFilePill");
+    const largeFileBox = document.getElementById("largeFileBox");
+    const externalUrlInput = document.getElementById("externalUrlInput");
+    const toggleExternalLinkBtn = document.getElementById("toggleExternalLinkBtn");
+    const hasAudioVideoInput = document.getElementById("hasAudioVideoInput");
+    const speakerNotesInput = document.getElementById("speakerNotesInput");
+    const submitUploadBtn = document.getElementById("submitUploadBtn");
+    const uploadStatusMsg = document.getElementById("uploadStatusMsg");
+
+    function escHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatSciTitle(s) {
+      return escHtml(s).replace(/_([^_]+)_/g, "<i>$1</i>");
+    }
+
+    function switchView(view) {
+      const isAv = view === "av";
+      uploadView.hidden = isAv;
+      avView.hidden = !isAv;
+      tabUploadBtn.classList.toggle("is-active", !isAv);
+      tabAvBtn.classList.toggle("is-active", isAv);
+      if (isAv) renderAvChecklist();
+    }
+
+    tabUploadBtn.addEventListener("click", () => switchView("upload"));
+    tabAvBtn.addEventListener("click", () => switchView("av"));
+
+    async function fetchTalkList(forceRefresh = false) {
+      if (cachedListData && !forceRefresh) return cachedListData;
+      const sep = GAS_URL.includes("?") ? "&" : "?";
+      const res = await fetch(GAS_URL + sep + "action=listTalks&_t=" + Date.now());
+      const data = await res.json();
+      if (!data || !data.ok) {
+        throw new Error((data && data.error) || "Could not load talk schedule from server.");
+      }
+      cachedListData = data;
+      populateSpeakerDropdown(data);
+      populateSessionFilter(data);
+      return data;
+    }
+
+    function populateSpeakerDropdown(data) {
+      const sessionsMap = {};
+      (data.sessions || []).forEach(s => { sessionsMap[String(s.Session_ID)] = s; });
+
+      const bySess = {};
+      (data.talks || []).forEach(t => {
+        const sid = String(t.Session_ID || "0");
+        if (!bySess[sid]) bySess[sid] = [];
+        bySess[sid].push(t);
+      });
+
+      let html = '<option value="">— Select your talk from Sessions 1–8 —</option>';
+      Object.keys(bySess).sort((a, b) => Number(a) - Number(b)).forEach(sid => {
+        const s = sessionsMap[sid];
+        const label = s
+          ? `Session ${sid}: ${s.Session_Name} (${s.Day})`
+          : `Session ${sid}`;
+        html += `<optgroup label="${escHtml(label)}">`;
+        bySess[sid].forEach(t => {
+          const check = t.Slide_filename ? "✓ " : "";
+          const optText = `${check}${t.Time_range ? t.Time_range + " · " : ""}${t.First_name} ${t.Last_name} (${t.Submission_ID}) — ${t.Title.slice(0, 65)}${t.Title.length > 65 ? "…" : ""}`;
+          html += `<option value="${escHtml(t.Submission_ID)}">${escHtml(optText)}</option>`;
+        });
+        html += `</optgroup>`;
+      });
+      talkSelect.innerHTML = html;
+      if (currentTalk) talkSelect.value = currentTalk.Submission_ID;
+    }
+
+    function populateSessionFilter(data) {
+      const sel = document.getElementById("avSessionFilter");
+      const prev = sel.value || "ALL";
+      let html = '<option value="ALL">All 8 Oral Sessions</option>';
+      (data.sessions || []).forEach(s => {
+        html += `<option value="${escHtml(s.Session_ID)}">Session ${escHtml(s.Session_ID)}: ${escHtml(s.Session_Name)}</option>`;
+      });
+      sel.innerHTML = html;
+      sel.value = prev;
+
+      const folderBtn = document.getElementById("driveFolderBtn");
+      if (data.rootFolderUrl) {
+        folderBtn.href = data.rootFolderUrl;
+        folderBtn.hidden = false;
+      }
+    }
+
+    function showSelectedTalk(talk) {
+      currentTalk = talk;
+      lookupError.hidden = true;
+      subIdInput.value = talk.Submission_ID;
+      if (talkSelect.querySelector(`option[value="${talk.Submission_ID}"]`)) {
+        talkSelect.value = talk.Submission_ID;
+      }
+
+      document.getElementById("sumSpeaker").textContent = `${talk.First_name} ${talk.Last_name}`;
+      document.getElementById("sumId").textContent = talk.Submission_ID;
+      document.getElementById("sumFormat").textContent =
+        talk.Final_format === "Rising Star"
+          ? "Rising Stars talk (20 min total: 15 min talk + 5 min Q&A)"
+          : "Oral presentation (12 min total: 10 min talk + 2 min Q&A)";
+      document.getElementById("sumTitle").innerHTML = formatSciTitle(talk.Title);
+      document.getElementById("sumSlot").textContent =
+        `Session ${talk.Session_ID}: ${talk.Session_Name} · ${talk.Day}, ${talk.Time_range} (Slot #${talk.Slot_label})`;
+
+      const uploadedBox = document.getElementById("sumAlreadyUploaded");
+      if (talk.Slide_filename) {
+        uploadedBox.innerHTML =
+          `✅ Current file on record: <code>${escHtml(talk.Slide_filename)}</code> ` +
+          `(Recording: <strong>${escHtml(talk.Recording_consent || "—")}</strong>). ` +
+          `Uploading a new file below will automatically archive and replace the previous one.`;
+        uploadedBox.hidden = false;
+      } else {
+        uploadedBox.hidden = true;
+      }
+
+      // Pre-fill previous choices if re-uploading
+      if (talk.Recording_consent === "YES" || talk.Recording_consent === "NO") {
+        const radio = uploadForm.querySelector(`input[name="recordingConsent"][value="${talk.Recording_consent}"]`);
+        if (radio) radio.checked = true;
+      }
+      hasAudioVideoInput.checked = talk.Has_audio_video === "Yes";
+      if (talk.Speaker_slide_notes) speakerNotesInput.value = talk.Speaker_slide_notes;
+
+      talkSummary.hidden = false;
+      uploadForm.hidden = false;
+      uploadStatusMsg.hidden = true;
+    }
+
+    async function lookupById(rawId) {
+      const cleaned = String(rawId || "").trim();
+      if (!cleaned) return;
+      lookupError.hidden = true;
+      lookupBtn.disabled = true;
+      lookupBtn.textContent = "Checking…";
+      try {
+        // Check local list first if already loaded
+        if (cachedListData && Array.isArray(cachedListData.talks)) {
+          const norm = /^\d+$/.test(cleaned)
+            ? "EF27-" + cleaned.padStart(3, "0")
+            : cleaned.toUpperCase();
+          const hit = cachedListData.talks.find(t => t.Submission_ID.toUpperCase() === norm);
+          if (hit) {
+            showSelectedTalk(hit);
+            return;
+          }
+        }
+        const sep = GAS_URL.includes("?") ? "&" : "?";
+        const res = await fetch(GAS_URL + sep + "action=lookupTalk&id=" + encodeURIComponent(cleaned));
+        const data = await res.json();
+        if (!data || !data.ok) {
+          talkSummary.hidden = true;
+          uploadForm.hidden = true;
+          lookupError.textContent = (data && data.error) || "Could not find that Submission ID.";
+          lookupError.hidden = false;
+          return;
+        }
+        showSelectedTalk(data.talk);
+      } catch (err) {
+        lookupError.textContent = "Connection error while looking up talk: " + err.message;
+        lookupError.hidden = false;
+      } finally {
+        lookupBtn.disabled = false;
+        lookupBtn.textContent = "Find My Talk";
+      }
+    }
+
+    lookupBtn.addEventListener("click", () => lookupById(subIdInput.value));
+    subIdInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        lookupById(subIdInput.value);
+      }
+    });
+    talkSelect.addEventListener("change", () => {
+      if (talkSelect.value) lookupById(talkSelect.value);
+    });
+
+    // File selection & drag-and-drop
+    function handleChosenFile(file) {
+      uploadStatusMsg.hidden = true;
+      if (!file) {
+        selectedFile = null;
+        selectedFilePill.hidden = true;
+        return;
+      }
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (!["pdf", "pptx", "ppt", "ppsx", "key"].includes(ext)) {
+        selectedFile = null;
+        selectedFilePill.hidden = true;
+        showStatus("Please select a .pptx or .pdf presentation file.", "error");
+        return;
+      }
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      if (file.size > MAX_DIRECT_BYTES) {
+        selectedFile = null;
+        slideFileInput.value = "";
+        selectedFilePill.hidden = true;
+        largeFileBox.hidden = false;
+        externalUrlInput.focus();
+        showStatus(
+          `Your file is ${mb} MB (above Google's 35 MB direct-upload limit, usually due to embedded video). Please paste a shareable Google Drive / Dropbox / OneDrive / WeTransfer link in the box above and click Upload!`,
+          "warn"
+        );
+        return;
+      }
+      selectedFile = file;
+      selectedFilePill.textContent = `📄 ${file.name} (${mb} MB)`;
+      selectedFilePill.hidden = false;
+    }
+
+    dropzone.addEventListener("click", () => slideFileInput.click());
+    dropzone.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        slideFileInput.click();
+      }
+    });
+    slideFileInput.addEventListener("change", () => handleChosenFile(slideFileInput.files[0]));
+    dropzone.addEventListener("dragover", e => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleChosenFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    toggleExternalLinkBtn.addEventListener("click", () => {
+      largeFileBox.hidden = !largeFileBox.hidden;
+      if (!largeFileBox.hidden) externalUrlInput.focus();
+    });
+
+    function showStatus(html, kind) {
+      uploadStatusMsg.className = "alert " + kind;
+      uploadStatusMsg.innerHTML = html;
+      uploadStatusMsg.hidden = false;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          const comma = result.indexOf(",");
+          resolve(comma >= 0 ? result.slice(comma + 1) : result);
+        };
+        reader.onerror = () => reject(new Error("Could not read local file."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    uploadForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!currentTalk) return;
+
+      const consentEl = uploadForm.querySelector('input[name="recordingConsent"]:checked');
+      if (!consentEl) {
+        showStatus("Please choose whether we may record your presentation (Yes or No).", "error");
+        return;
+      }
+      const extUrl = externalUrlInput.value.trim();
+      if (!selectedFile && !extUrl) {
+        showStatus("Please select your .pptx / .pdf file (or paste a download link for files above 35 MB).", "error");
+        return;
+      }
+
+      submitUploadBtn.disabled = true;
+      const origBtnLabel = submitUploadBtn.textContent;
+      submitUploadBtn.textContent = "⏳ Uploading to lecture-hall folder… please wait";
+      showStatus("Uploading your presentation to Google Drive… For larger files this may take 10–30 seconds.", "warn");
+
+      try {
+        let base64Data = "";
+        let fileName = "";
+        let mimeType = "";
+        if (selectedFile) {
+          base64Data = await fileToBase64(selectedFile);
+          fileName = selectedFile.name;
+          mimeType = selectedFile.type || "application/octet-stream";
+        }
+
+        const payload = {
+          action: "uploadSlides",
+          Submission_ID: currentTalk.Submission_ID,
+          Recording_consent: consentEl.value,
+          Has_audio_video: hasAudioVideoInput.checked,
+          Speaker_notes: speakerNotesInput.value.trim(),
+          File_name: fileName,
+          Mime_type: mimeType,
+          File_base64: base64Data,
+          External_url: selectedFile ? "" : extUrl,
+        };
+
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+        });
+        const out = await res.json();
+        if (!out || !out.ok) {
+          throw new Error((out && out.error) || "Upload failed on server.");
+        }
+
+        showStatus(
+          `<strong>🎉 Thank you! Your presentation is uploaded and filed.</strong><br>` +
+          `• <strong>Saved as:</strong> <code>${escHtml(out.Slide_filename)}</code><br>` +
+          `• <strong>Folder:</strong> ${escHtml(out.Session_folder)}<br>` +
+          `• <strong>Recording preference:</strong> ${out.Recording_consent === "YES" ? "✅ Yes — recording permitted" : "🛑 No — recording will be paused"}<br>` +
+          `A confirmation receipt has been sent to your registered email.`,
+          "success"
+        );
+
+        // Update cached record
+        currentTalk.Slide_filename = out.Slide_filename;
+        currentTalk.Recording_consent = out.Recording_consent;
+        currentTalk.Has_audio_video = out.Has_audio_video;
+        showSelectedTalk(currentTalk);
+        showStatus(
+          `<strong>🎉 Thank you! Your presentation is uploaded and filed.</strong><br>` +
+          `• <strong>Saved as:</strong> <code>${escHtml(out.Slide_filename)}</code><br>` +
+          `• <strong>Folder:</strong> ${escHtml(out.Session_folder)}<br>` +
+          `• <strong>Recording preference:</strong> ${out.Recording_consent === "YES" ? "✅ Yes — recording permitted" : "🛑 No — recording will be paused"}<br>` +
+          `A confirmation receipt has been sent to your registered email.`,
+          "success"
+        );
+        selectedFile = null;
+        slideFileInput.value = "";
+        selectedFilePill.hidden = true;
+        fetchTalkList(true).catch(() => {});
+      } catch (err) {
+        showStatus("Upload error: " + escHtml(err.message), "error");
+      } finally {
+        submitUploadBtn.disabled = false;
+        submitUploadBtn.textContent = origBtnLabel;
+      }
+    });
+
+    // ── AV CHECKLIST RENDERING ─────────────────────────────────────────────
+    async function renderAvChecklist(force = false) {
+      const container = document.getElementById("avSessionsContainer");
+      try {
+        const data = await fetchTalkList(force);
+        const talks = data.talks || [];
+        const sessions = data.sessions || [];
+
+        const uploaded = talks.filter(t => Boolean(t.Slide_filename)).length;
+        const missing = talks.length - uploaded;
+        const recYes = talks.filter(t => t.Recording_consent === "YES").length;
+        const recNo = talks.filter(t => t.Recording_consent === "NO").length;
+        const avCount = talks.filter(t => t.Has_audio_video === "Yes").length;
+
+        document.getElementById("kpiUploaded").textContent = `${uploaded} / ${talks.length}`;
+        document.getElementById("kpiMissing").textContent = String(missing);
+        document.getElementById("kpiRecYes").textContent = String(recYes);
+        document.getElementById("kpiRecNo").textContent = String(recNo);
+        document.getElementById("kpiAv").textContent = String(avCount);
+
+        const sessFilter = document.getElementById("avSessionFilter").value;
+        const statusFilter = document.getElementById("avStatusFilter").value;
+
+        let html = "";
+        sessions.forEach(sess => {
+          const sid = String(sess.Session_ID);
+          if (sessFilter !== "ALL" && sessFilter !== sid) return;
+
+          const sessTalks = talks.filter(t => {
+            if (String(t.Session_ID) !== sid) return false;
+            if (statusFilter === "MISSING") return !t.Slide_filename;
+            if (statusFilter === "UPLOADED") return Boolean(t.Slide_filename);
+            if (statusFilter === "NOREC") return t.Recording_consent === "NO";
+            if (statusFilter === "AV") return t.Has_audio_video === "Yes";
+            return true;
+          });
+          if (!sessTalks.length) return;
+
+          html += `
+            <section class="session-block">
+              <div class="session-header">
+                <h3>Session ${escHtml(sid)}: ${escHtml(sess.Session_Name)}</h3>
+                <div class="session-meta">${escHtml(sess.Day)} · Starts ${escHtml(sess.Start_time)}${sess.Chair ? " · Chair: " + escHtml(sess.Chair) : ""}</div>
+              </div>
+              <div class="av-table-wrap">
+                <table class="av-table">
+                  <thead>
+                    <tr>
+                      <th style="width:110px;">Slot &amp; Time</th>
+                      <th style="width:185px;">Speaker</th>
+                      <th>Title &amp; File</th>
+                      <th style="width:170px;">Recording &amp; AV</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+          `;
+
+          sessTalks.forEach(t => {
+            const isNoRec = t.Recording_consent === "NO";
+            const recBadge = t.Recording_consent === "YES"
+              ? `<span class="badge badge-rec-yes">🟢 RECORD: YES</span>`
+              : (isNoRec
+                ? `<span class="badge badge-rec-no">🛑 DO NOT RECORD</span>`
+                : `<span class="badge badge-pending">⏳ Not set yet</span>`);
+            const avBadge = t.Has_audio_video === "Yes"
+              ? `<div><span class="badge badge-av">🔊 AUDIO / VIDEO</span></div>`
+              : "";
+            const rsBadge = t.Final_format === "Rising Star"
+              ? `<span class="badge badge-rs">🌟 Rising Star (20m)</span> `
+              : "";
+            const fileLine = t.Slide_filename
+              ? (t.Slide_file_url
+                  ? `<div style="margin-top:0.25rem;font-size:0.8rem;">✅ <a href="${escHtml(t.Slide_file_url)}" target="_blank" rel="noopener noreferrer"><code>${escHtml(t.Slide_filename)}</code></a></div>`
+                  : `<div style="margin-top:0.25rem;font-size:0.8rem;">✅ <code>${escHtml(t.Slide_filename)}</code></div>`)
+              : `<div style="margin-top:0.25rem;font-size:0.8rem;color:var(--eco-amber);font-weight:600;">⏳ Missing presentation</div>`;
+            const notesLine = t.Speaker_slide_notes
+              ? `<div style="margin-top:0.2rem;font-size:0.79rem;color:var(--eco-purple);">📝 Note: ${escHtml(t.Speaker_slide_notes)}</div>`
+              : "";
+
+            html += `
+              <tr class="${isNoRec ? "row-norec" : ""}">
+                <td>
+                  <span class="print-check"></span><strong>#${escHtml(t.Slot_label)}</strong><br>
+                  <span style="color:var(--eco-muted);font-size:0.82rem;">${escHtml(t.Time_range)}</span>
+                </td>
+                <td>
+                  <strong>${escHtml(t.First_name)} ${escHtml(t.Last_name)}</strong><br>
+                  <code style="font-size:0.78rem;color:var(--eco-muted);">${escHtml(t.Submission_ID)}</code>
+                </td>
+                <td>
+                  ${rsBadge}${formatSciTitle(t.Title)}
+                  ${fileLine}
+                  ${notesLine}
+                </td>
+                <td>
+                  ${recBadge}
+                  ${avBadge}
+                </td>
+              </tr>
+            `;
+          });
+
+          html += `</tbody></table></div></section>`;
+        });
+
+        container.innerHTML = html || `<div class="card">No talks match the current filter.</div>`;
+      } catch (err) {
+        container.innerHTML = `<div class="card"><div class="alert error">Could not load checklist: ${escHtml(err.message)}<br><small>Make sure you deployed the updated <code>Code.gs</code> as a New Version in Google Apps Script.</small></div></div>`;
+      }
+    }
+
+    document.getElementById("avSessionFilter").addEventListener("change", () => renderAvChecklist(false));
+    document.getElementById("avStatusFilter").addEventListener("change", () => renderAvChecklist(false));
+    document.getElementById("refreshAvBtn").addEventListener("click", () => renderAvChecklist(true));
+    document.getElementById("printAvBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("copyMissingIdsBtn").addEventListener("click", async () => {
+      if (!cachedListData || !cachedListData.talks) return;
+      const missing = cachedListData.talks.filter(t => !t.Slide_filename);
+      if (!missing.length) {
+        alert("All 57 speakers have uploaded their presentations!");
+        return;
+      }
+      const text = missing
+        .map(t => `${t.Submission_ID}\tSession ${t.Session_ID} (${t.Time_range})\t${t.First_name} ${t.Last_name}\t${t.Title}`)
+        .join("\n");
+      await navigator.clipboard.writeText(text);
+      alert(`Copied ${missing.length} missing speakers to clipboard.`);
+    });
+
+    // Boot
+    (async function init() {
+      const initialView = urlParams.get("view") === "av" ? "av" : "upload";
+      const prefillId = urlParams.get("id");
+      switchView(initialView);
+
+      fetchTalkList(false).then(() => {
+        if (prefillId) lookupById(prefillId);
+      }).catch(err => {
+        talkSelect.innerHTML = `<option value="">(Enter Submission ID above — schedule list activates once Code.gs is redeployed)</option>`;
+        if (prefillId) lookupById(prefillId);
+      });
+    })();
+  </script>
+</body>
+</html>
+
