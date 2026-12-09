@@ -107,13 +107,129 @@ cat('
     font-weight: 700;
   }
 
+  /* ── QUICK ACTION CHIPS ON COLLAPSED CARD (BEFORE OPENING ABSTRACT) ── */
+  .pk-quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.42rem;
+  }
+
+  .pk-quick-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.24rem 0.62rem;
+    border-radius: 999px;
+    border: 1px solid #C8DEDE;
+    background: #F4FAFA;
+    color: #1D5E5E;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+
+  .pk-quick-btn:hover {
+    background: #E2F3F3;
+    border-color: #2A8A8A;
+  }
+
+  .pk-quick-btn.pk-quick-note.has-note {
+    background: #EFE6FA;
+    border-color: #B99AE6;
+    color: #522E78;
+  }
+
+  /* ── COMPACT ABOVE-THE-KEYBOARD LIVE SEARCH MODE ── */
+  .pk-search-wrap {
+    scroll-margin-top: 62px;
+  }
+
+  .pk-shell.is-searching .pk-now-banner,
+  .pk-shell.is-searching .pk-day-bar,
+  .pk-shell.is-searching #pk-view-posters > .pk-info-banner {
+    display: none !important;
+  }
+
+  .pk-shell.is-searching .pk-header {
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .pk-shell.is-searching .pk-session-group {
+    margin: 0.25rem 0 0.45rem;
+  }
+
+  .pk-shell.is-searching .pk-session-hdr {
+    background: transparent;
+    border-left: 3px solid #2A8A8A;
+    border-radius: 0;
+    padding: 0.1rem 0.45rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .pk-shell.is-searching .pk-session-hdr h2 {
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    color: #3E5858 !important;
+    display: inline;
+  }
+
+  .pk-shell.is-searching .pk-session-hdr .pk-session-kicker {
+    font-size: 0.72rem;
+    display: inline;
+    margin-right: 0.35rem;
+  }
+
+  .pk-search-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.42rem;
+    padding: 0.36rem 0.68rem;
+    border-radius: 8px;
+    background: #E7F6F6;
+    border: 1px solid #B5DEDE;
+    color: #165959;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .pk-search-status[hidden] {
+    display: none !important;
+  }
+
+  .pk-search-status.is-empty {
+    background: #FEF6E6;
+    border-color: #F0D290;
+    color: #7D5408;
+  }
+
+  .pk-search-exit-btn {
+    border: none;
+    background: #FFFFFF;
+    color: #1A4E4E;
+    border-radius: 999px;
+    padding: 0.16rem 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid #B5DEDE;
+    white-space: nowrap;
+  }
+
   .pk-interact-box {
-    margin-top: 0.85rem;
-    padding-top: 0.75rem;
-    border-top: 1px dashed #D3E3E3;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px dashed #D3E3E3;
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 0.5rem;
   }
 
   .pk-note-label {
@@ -357,6 +473,17 @@ emit_pk_strip <- function(day_code, iso_start, iso_end, time_lbl, html_body, cls
 ', cls, day_code, iso_start, iso_end, html_esc(time_lbl), html_body))
 }
 
+pk_quick_bar_html <- function(note_key, ask_id, speaker, title_raw) {
+  clean_title <- str_replace_all(ifelse(is.na(title_raw), "", as.character(title_raw)), "_([^_]+)_", "\\1")
+  sprintf('
+            <div class="pk-quick-bar">
+              <button type="button" class="pk-quick-btn pk-quick-note" data-open-note-id="%s" data-ask-id="%s" data-ask-speaker="%s" data-ask-title="%s">📝 Note</button>
+              <button type="button" class="pk-quick-btn pk-ask-btn" data-ask-id="%s" data-ask-note-key="%s" data-ask-speaker="%s" data-ask-title="%s">✉️ Email speaker</button>
+            </div>',
+    html_esc(note_key), html_esc(ask_id), html_esc(speaker), html_esc(clean_title),
+    html_esc(ask_id), html_esc(note_key), html_esc(speaker), html_esc(clean_title))
+}
+
 pk_tools_html <- function(note_key, ask_id, speaker, title_raw) {
   clean_title <- str_replace_all(ifelse(is.na(title_raw), "", as.character(title_raw)), "_([^_]+)_", "\\1")
   sprintf('
@@ -376,6 +503,7 @@ pk_tools_html <- function(note_key, ask_id, speaker, title_raw) {
 
 emit_pk_plenary <- function(day_code, iso_start, iso_end, time_lbl, id, photo, badge, speaker, affil, title, body) {
   hay <- tolower(paste(id, speaker, title, affil, body, "plenary"))
+  quick_bar <- pk_quick_bar_html(id, toupper(id), speaker, title)
   tools_block <- pk_tools_html(id, toupper(id), speaker, title)
   cat(sprintf('
     <details class="pk-item is-plenary" id="%s" data-pk-id="%s" data-pk-kind="plenary" data-pk-day-item="%s" data-start="%s" data-end="%s" data-pk-search="%s">
@@ -384,26 +512,26 @@ emit_pk_plenary <- function(day_code, iso_start, iso_end, time_lbl, id, photo, b
           <div class="pk-sum-top">
             <span class="pk-time">%s</span>
             <span class="pk-badge badge-amber">🎤 %s</span>
-            <span class="pk-badge pk-note-indicator" data-note-pill="%s" hidden>📝 Note</span>
           </div>
           <div class="pk-title">%s</div>
           <div class="pk-speaker-row">
             <img src="%s" alt="Portrait of %s" width="32" height="32" loading="lazy" class="pk-mini-avatar">
             <span><strong>%s</strong></span>
           </div>
+          %s
         </div>
         <button type="button" class="pk-star-btn" data-star-id="%s" aria-label="Save %s to My Schedule" aria-pressed="false">☆</button>
       </summary>
       <div class="pk-details-body">
+        %s
         <div class="pk-affils">%s</div>
         <div class="pk-abstract"><p>%s</p></div>
-        %s
       </div>
     </details>
 ', id, id, day_code, iso_start, iso_end, html_esc(hay),
-   html_esc(time_lbl), html_esc(badge), id, html_esc(title),
-   html_esc(photo), html_esc(speaker), html_esc(speaker),
-   id, html_esc(speaker), html_esc(affil), html_esc(body), tools_block))
+   html_esc(time_lbl), html_esc(badge), html_esc(title),
+   html_esc(photo), html_esc(speaker), html_esc(speaker), quick_bar,
+   id, html_esc(speaker), tools_block, html_esc(affil), html_esc(body)))
 }
 
 emit_pk_session <- function(sid, day_code, date_iso) {
@@ -432,6 +560,7 @@ emit_pk_session <- function(sid, day_code, date_iso) {
     kw_html <- if (length(kw)) paste0('<div class="pk-keywords"><strong>Keywords:</strong> ', html_esc(paste(kw, collapse = " · ")), '</div>') else ""
     iso_s <- paste0(date_iso, "T", t$Time, ":00+01:00")
     iso_e <- paste0(date_iso, "T", t$End_time, ":00+01:00")
+    quick_bar <- pk_quick_bar_html(aid, t$Submission_ID, t$Presenter, t$Title)
     tools_block <- pk_tools_html(aid, t$Submission_ID, t$Presenter, t$Title)
 
     cat(sprintf('
@@ -442,27 +571,27 @@ emit_pk_session <- function(sid, day_code, date_iso) {
               <span class="pk-time">%s</span>
               %s%s
               <span class="pk-id-tag">%s</span>
-              <span class="pk-badge pk-note-indicator" data-note-pill="%s" hidden>📝 Note</span>
             </div>
             <div class="pk-title">%s</div>
             <div class="pk-speaker"><strong>%s</strong> <span class="pk-country">· %s</span></div>
+            %s
           </div>
           <button type="button" class="pk-star-btn" data-star-id="%s" aria-label="Save %s (%s) to My Schedule" aria-pressed="false">☆</button>
         </summary>
         <div class="pk-details-body">
+          %s
           <div class="pk-authors">%s</div>
           <div class="pk-affils">%s</div>
           <div class="pk-abstract">%s</div>
           %s
-          %s
         </div>
       </details>
 ', if (is_rs) " is-rising" else "", aid, aid, day_code, iso_s, iso_e, html_esc(hay),
-   html_esc(t$Time_range), rs_badge, stu_badge, html_esc(t$Submission_ID), aid,
-   html_sci(t$Title), html_esc(t$Presenter), html_esc(t$Country),
+   html_esc(t$Time_range), rs_badge, stu_badge, html_esc(t$Submission_ID),
+   html_sci(t$Title), html_esc(t$Presenter), html_esc(t$Country), quick_bar,
    aid, html_esc(t$Presenter), html_esc(t$Submission_ID),
-   html_authors(t$Authors, t$Presenter), html_affils(t$Affiliations),
-   html_abstract(t$Abstract), kw_html, tools_block))
+   tools_block, html_authors(t$Authors, t$Presenter), html_affils(t$Affiliations),
+   html_abstract(t$Abstract), kw_html))
   }
 
   cat('    </div>\n')
@@ -542,6 +671,7 @@ for (i in seq_len(nrow(posters))) {
   hay <- tolower(paste(p$Poster_no, p$Submission_ID, p$Presenter, p$Authors, p$Title, p$Country, p$Affiliations, p$Abstract, paste(kw, collapse = " ")))
   stu_badge <- if (is_stu) '<span class="pk-badge badge-stu">🎓 Student</span>' else ""
   kw_html <- if (length(kw)) paste0('<div class="pk-keywords"><strong>Keywords:</strong> ', html_esc(paste(kw, collapse = " · ")), '</div>') else ""
+  quick_bar <- pk_quick_bar_html(star_key, p$Submission_ID, p$Presenter, p$Title)
   tools_block <- pk_tools_html(star_key, p$Submission_ID, p$Presenter, p$Title)
 
   cat(sprintf('
@@ -552,27 +682,27 @@ for (i in seq_len(nrow(posters))) {
             <span class="pk-board-pill">%s</span>
             %s
             <span class="pk-id-tag">%s</span>
-            <span class="pk-badge pk-note-indicator" data-note-pill="%s" hidden>📝 Note</span>
           </div>
           <div class="pk-title">%s</div>
           <div class="pk-speaker"><strong>%s</strong> <span class="pk-country">· %s</span></div>
+          %s
         </div>
         <button type="button" class="pk-star-btn" data-star-id="%s" aria-label="Save Poster %s (%s) to My Schedule" aria-pressed="false">☆</button>
       </summary>
       <div class="pk-details-body">
+        %s
         <div class="pk-authors">%s</div>
         <div class="pk-affils">%s</div>
         <div class="pk-abstract">%s</div>
         %s
-        %s
       </div>
     </details>
 ', aid, star_key, html_esc(p$Poster_no), html_esc(hay),
-   html_esc(p$Poster_no), stu_badge, html_esc(p$Submission_ID), star_key,
-   html_sci(p$Title), html_esc(p$Presenter), html_esc(p$Country),
+   html_esc(p$Poster_no), stu_badge, html_esc(p$Submission_ID),
+   html_sci(p$Title), html_esc(p$Presenter), html_esc(p$Country), quick_bar,
    star_key, html_esc(p$Poster_no), html_esc(p$Presenter),
-   html_authors(p$Authors, p$Presenter), html_affils(p$Affiliations),
-   html_abstract(p$Abstract), kw_html, tools_block))
+   tools_block, html_authors(p$Authors, p$Presenter), html_affils(p$Affiliations),
+   html_abstract(p$Abstract), kw_html))
 }
 
 cat('  </section>\n')
@@ -838,6 +968,25 @@ cat('
     </form>
   </dialog>
 
+  <!-- DIALOG 3: QUICK PRIVATE NOTE POPUP (FROM COLLAPSED CARD) -->
+  <dialog id="pkNoteDialog" class="pk-dialog" aria-labelledby="pkNoteDlgTitle">
+    <div class="pk-dlg-inner">
+      <div class="pk-dlg-hdr">
+        <h3 id="pkNoteDlgTitle">📝 My Private Note</h3>
+        <button type="button" class="pk-dlg-close" id="pkNoteCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="pk-dlg-target" id="pkNoteTargetSummary"></div>
+      <div class="pk-dlg-field">
+        <label for="pkModalNoteInput">Stored offline on this phone (auto-saves as you type)</label>
+        <textarea id="pkModalNoteInput" rows="4" placeholder="Jot down takeaways, ideas, or questions…"></textarea>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button type="button" class="pk-export-btn primary" id="pkNoteDoneBtn" style="flex:1;padding:0.6rem;">✓ Done</button>
+        <button type="button" class="pk-export-btn" id="pkNoteToEmailBtn" style="padding:0.6rem;">✉️ Email to Speaker →</button>
+      </div>
+    </div>
+  </dialog>
+
 </div>
 
 <script>
@@ -921,10 +1070,12 @@ cat('
         ta.value = notes[id] || "";
       }
     });
-    document.querySelectorAll("[data-note-pill]").forEach(pill => {
-      const id = pill.getAttribute("data-note-pill");
+    document.querySelectorAll("[data-open-note-id]").forEach(btn => {
+      const id = btn.getAttribute("data-open-note-id");
       if (changedId && id !== changedId) return;
-      pill.hidden = !hasNote(id);
+      const noted = hasNote(id);
+      btn.classList.toggle("has-note", noted);
+      btn.textContent = noted ? "📝 My note ✓" : "📝 Note";
     });
     updateSavedCounter();
   }
@@ -975,8 +1126,12 @@ cat('
       if (hasNote(id)) clone.open = true;
       const ta = clone.querySelector(".pk-note-input");
       if (ta) ta.value = notes[id] || "";
-      const pill = clone.querySelector("[data-note-pill]");
-      if (pill) pill.hidden = !hasNote(id);
+      const noteBtn = clone.querySelector("[data-open-note-id]");
+      if (noteBtn) {
+        const noted = hasNote(id);
+        noteBtn.classList.toggle("has-note", noted);
+        noteBtn.textContent = noted ? "📝 My note ✓" : "📝 Note";
+      }
       savedList.appendChild(clone);
     });
   }
@@ -1267,15 +1422,85 @@ cat('
     });
   }
 
+  // Dialog 3: Quick Private Note popup (tapped directly from collapsed card)
+  const noteDialog = document.getElementById("pkNoteDialog");
+  const noteCloseBtn = document.getElementById("pkNoteCloseBtn");
+  const noteDoneBtn = document.getElementById("pkNoteDoneBtn");
+  const noteToEmailBtn = document.getElementById("pkNoteToEmailBtn");
+  const noteTargetSummary = document.getElementById("pkNoteTargetSummary");
+  const modalNoteInput = document.getElementById("pkModalNoteInput");
+  let activeNoteMeta = null;
+
+  function openNoteDialog(meta) {
+    activeNoteMeta = meta;
+    noteTargetSummary.innerHTML =
+      "<strong>" + escHtml(meta.speaker) + "</strong> (<code>" + escHtml(meta.askId) + "</code>)<br>" +
+      "<span>" + escHtml(meta.title) + "</span>";
+    modalNoteInput.value = notes[meta.noteKey] || "";
+    if (typeof noteDialog.showModal === "function") noteDialog.showModal();
+    else noteDialog.setAttribute("open", "");
+    setTimeout(() => modalNoteInput.focus(), 40);
+  }
+
+  if (modalNoteInput) {
+    modalNoteInput.addEventListener("input", () => {
+      if (!activeNoteMeta) return;
+      const id = activeNoteMeta.noteKey;
+      const val = modalNoteInput.value;
+      if (val.trim() === "") delete notes[id];
+      else notes[id] = val;
+      persistNotes();
+      syncNotesUI(id, null);
+    });
+  }
+  if (noteCloseBtn) noteCloseBtn.addEventListener("click", () => closeDialog(noteDialog));
+  if (noteDoneBtn) noteDoneBtn.addEventListener("click", () => closeDialog(noteDialog));
+  if (noteDialog) {
+    noteDialog.addEventListener("click", e => {
+      if (e.target === noteDialog) closeDialog(noteDialog);
+    });
+  }
+  if (noteToEmailBtn) {
+    noteToEmailBtn.addEventListener("click", () => {
+      const meta = activeNoteMeta;
+      closeDialog(noteDialog);
+      if (meta) {
+        openAskDialog(meta);
+        const existing = (notes[meta.noteKey] || "").trim();
+        if (existing && !askMessageInput.value) {
+          askMessageInput.value = existing;
+        }
+      }
+    });
+  }
+
   document.addEventListener("click", e => {
+    if (e.target.closest("#pkExitSearchBtn")) {
+      if (searchInput) searchInput.value = "";
+      applyFilters();
+      return;
+    }
     const jump = e.target.closest("[data-jump-tab]");
     if (jump) {
       switchTab(jump.getAttribute("data-jump-tab"));
       return;
     }
+    const noteQuickBtn = e.target.closest("[data-open-note-id]");
+    if (noteQuickBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openNoteDialog({
+        noteKey: noteQuickBtn.getAttribute("data-open-note-id") || "",
+        askId: noteQuickBtn.getAttribute("data-ask-id") || "",
+        speaker: noteQuickBtn.getAttribute("data-ask-speaker") || "Speaker",
+        title: noteQuickBtn.getAttribute("data-ask-title") || "",
+      });
+      return;
+    }
     const askBtn = e.target.closest(".pk-ask-btn");
     if (askBtn) {
       e.preventDefault();
+      e.stopPropagation();
       openAskDialog({
         askId: askBtn.getAttribute("data-ask-id") || "",
         noteKey: askBtn.getAttribute("data-ask-note-key") || "",
@@ -1312,23 +1537,37 @@ cat('
     });
   });
 
-  function applyFilters() {
-    const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
-    if (clearSearchBtn) clearSearchBtn.hidden = !q;
+  const pkShell = document.getElementById("pkShell");
+  const searchWrap = document.querySelector(".pk-search-wrap");
 
-    // When searching on Eat/Info tab, jump to Schedule + show matching posters too!
-    if (q && (activeTab === "eat" || activeTab === "info")) {
-      activeTab = "schedule";
-      Object.entries(views).forEach(([k, el]) => { if (el) el.hidden = (k !== "schedule" && k !== "posters"); });
-      navBtns.forEach(b => b.classList.toggle("is-active", b.getAttribute("data-pk-tab") === "schedule"));
-    } else if (q && activeTab === "schedule") {
-      // Show matching posters right below schedule matches during active search!
-      if (views.posters) views.posters.hidden = false;
+  function scrollSearchToTopOnMobile() {
+    if (searchWrap && window.innerWidth <= 900) {
+      const rect = searchWrap.getBoundingClientRect();
+      if (rect.top > 95 || rect.top < 0) {
+        searchWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }
+
+  function applyFilters() {
+    const qRaw = (searchInput ? searchInput.value : "").trim();
+    const q = qRaw.toLowerCase();
+    if (clearSearchBtn) clearSearchBtn.hidden = !q;
+    if (pkShell) pkShell.classList.toggle("is-searching", Boolean(q));
+
+    // Whenever searching, always search & display matching talks AND posters together right below the search bar
+    if (q) {
+      Object.entries(views).forEach(([k, el]) => {
+        if (el) el.hidden = (k !== "schedule" && k !== "posters");
+      });
     } else {
-      Object.entries(views).forEach(([k, el]) => { if (el) el.hidden = (k !== activeTab); });
+      Object.entries(views).forEach(([k, el]) => {
+        if (el) el.hidden = (k !== activeTab);
+      });
     }
 
-    let matchCount = 0;
+    let talkMatches = 0;
+    let posterMatches = 0;
 
     // Filter schedule items
     document.querySelectorAll("#pk-view-schedule .pk-item").forEach(item => {
@@ -1336,7 +1575,7 @@ cat('
       const textMatch = !q || (item.getAttribute("data-pk-search") || "").includes(q);
       const show = dayMatch && textMatch;
       item.style.display = show ? "" : "none";
-      if (q && show) matchCount++;
+      if (q && show) talkMatches++;
     });
 
     // Hide strips & headings during text search, or filter by day when not searching
@@ -1361,25 +1600,41 @@ cat('
     document.querySelectorAll("#pk-view-posters .pk-item").forEach(item => {
       const textMatch = !q || (item.getAttribute("data-pk-search") || "").includes(q);
       item.style.display = textMatch ? "" : "none";
-      if (q && textMatch) matchCount++;
+      if (q && textMatch) posterMatches++;
     });
 
+    if (q && views.schedule) views.schedule.hidden = (talkMatches === 0);
+    if (q && views.posters) views.posters.hidden = (posterMatches === 0);
+
+    const matchCount = talkMatches + posterMatches;
     if (searchStatus) {
       if (q) {
         searchStatus.hidden = false;
-        searchStatus.textContent = matchCount + (matchCount === 1 ? " matching contribution across talks & posters" : " matching contributions across talks & posters");
+        searchStatus.classList.toggle("is-empty", matchCount === 0);
+        const label = matchCount === 0
+          ? "No talks or posters match “" + escHtml(qRaw) + "”"
+          : "🔍 Live filter: " + matchCount + (matchCount === 1 ? " match shown below" : " matches shown below");
+        searchStatus.innerHTML =
+          `<span>${label}</span><button type="button" class="pk-search-exit-btn" id="pkExitSearchBtn">Show all ✕</button>`;
       } else {
         searchStatus.hidden = true;
       }
     }
   }
 
-  if (searchInput) searchInput.addEventListener("input", applyFilters);
+  if (searchInput) {
+    searchInput.addEventListener("focus", () => {
+      setTimeout(scrollSearchToTopOnMobile, 120);
+    });
+    searchInput.addEventListener("input", () => {
+      applyFilters();
+      scrollSearchToTopOnMobile();
+    });
+  }
   if (clearSearchBtn) {
     clearSearchBtn.addEventListener("click", () => {
       searchInput.value = "";
       applyFilters();
-      searchInput.focus();
     });
   }
 
