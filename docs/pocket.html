@@ -264,9 +264,77 @@ cookieconsent.run({
     color: #522E78;
   }
 
+  .pk-notes-top-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28rem;
+    min-block-size: var(--pk-target);
+    padding: 0.35rem 0.72rem;
+    border-radius: 999px;
+    border: 1.5px solid #B99AE6;
+    background: #F4EEFC;
+    color: #522E78;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .pk-notes-top-chip:hover {
+    background: #E5D7F8;
+  }
+
+  .pk-saved-filter-bar {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.7rem;
+  }
+
+  .pk-saved-filter-pill {
+    padding: 0.32rem 0.72rem;
+    border-radius: 999px;
+    border: 1.5px solid #CDE2E2;
+    background: #FFFFFF;
+    color: #2B4242;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pk-saved-filter-pill.active {
+    background: #5A3580;
+    border-color: #5A3580;
+    color: #FFFFFF;
+  }
+
+  .pk-saved-note-preview {
+    margin-top: 0.48rem;
+    padding: 0.5rem 0.68rem;
+    background: #F7F2FD;
+    border-left: 3px solid #7B4FB0;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    line-height: 1.42;
+    color: #261738;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
   /* ── COMPACT ABOVE-THE-KEYBOARD LIVE SEARCH MODE ── */
   .pk-search-wrap {
     scroll-margin-top: 62px;
+  }
+
+  .pk-search-wrap input[type="search"]::-webkit-search-cancel-button,
+  .pk-search-wrap input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
   }
 
   .pk-shell.is-searching .pk-now-banner,
@@ -556,7 +624,10 @@ cookieconsent.run({
         <span class="pk-eyebrow">3–6 Feb 2027 · Viničná 7 (2nd floor)</span>
         <h1>ECOFLOR 2027 Pocket Guide</h1>
       </div>
-      <a href="https://maps.google.com/?q=Vini%C4%8Dn%C3%A1+7,+128+00+Praha+2" target="_blank" rel="noopener noreferrer" class="pk-map-chip" aria-label="Open Viničná 7 in Google Maps">📍 Map</a>
+      <div style="display:flex;gap:0.35rem;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="pk-notes-top-chip" id="pkSeeMyNotesTopBtn" aria-label="See my saved notes">📝 See my notes</button>
+        <a href="https://maps.google.com/?q=Vini%C4%8Dn%C3%A1+7,+128+00+Praha+2" target="_blank" rel="noopener noreferrer" class="pk-map-chip" aria-label="Open Viničná 7 in Google Maps">📍 Map</a>
+      </div>
     </div>
 
     <div class="pk-now-banner" id="pkNowBanner" role="status" aria-live="polite">
@@ -567,7 +638,10 @@ cookieconsent.run({
       <input type="search" id="pkSearchInput" placeholder="🔍 Search speaker, title, abstract, species, poster P01..." aria-label="Search talks, posters, abstracts, and speakers">
       <button type="button" id="pkClearSearch" class="pk-clear-btn" hidden="" aria-label="Clear search">✕</button>
     </search>
-    <div id="pkSearchStatus" class="pk-search-status" hidden=""></div>
+    <div id="pkSearchStatus" class="pk-search-status" hidden="">
+      <span id="pkSearchStatusText"></span>
+      <button type="button" class="pk-search-exit-btn" id="pkExitSearchBtn">Show all ✕</button>
+    </div>
   </header>
 
   <!-- =====================================================================
@@ -4304,10 +4378,15 @@ by measuring behavior in surviving butterflies, this study will help clarify how
     </details>
   </section>
 
-  <section class="pk-view" id="pk-view-saved" hidden="" aria-label="Saved Schedule and Posters">
+  <section class="pk-view" id="pk-view-saved" hidden="" aria-label="Saved Schedule, Posters, and Notes">
     <div class="pk-info-banner">
-      <div><strong>⭐ My Saved Talks, Posters &amp; Notes</strong><br><span style="font-size:0.84rem; color:#5A6E6E;">Stored privately on this phone — includes starred items and any talk/poster with a personal note.</span></div>
+      <div><strong>📝 My Notes &amp; ⭐ Saved Schedule</strong><br><span style="font-size:0.84rem; color:#5A6E6E;">Stored privately on this phone — your written notes are shown right on each card below.</span></div>
       <button type="button" class="pk-expand-btn" id="pkClearSaved" hidden="">Clear stars</button>
+    </div>
+    <div id="pkSavedFilterBar" class="pk-saved-filter-bar" hidden="">
+      <button type="button" class="pk-saved-filter-pill active" data-saved-filter="all" id="pkFilterAllSaved">All</button>
+      <button type="button" class="pk-saved-filter-pill" data-saved-filter="notes" id="pkFilterNotesOnly">📝 My Notes</button>
+      <button type="button" class="pk-saved-filter-pill" data-saved-filter="stars" id="pkFilterStarsOnly">⭐ Starred</button>
     </div>
     <div id="pkExportBar" class="pk-export-bar" hidden="">
       <span style="font-size:0.82rem;font-weight:700;color:#355252;margin-right:auto;">Export schedule &amp; notes:</span>
@@ -4476,8 +4555,8 @@ by measuring behavior in surviving butterflies, this study will help clarify how
       <span class="pk-nav-lbl">Posters</span>
     </button>
     <button type="button" class="pk-nav-btn" data-pk-tab="saved">
-      <span class="pk-nav-ico" aria-hidden="true">⭐</span>
-      <span class="pk-nav-lbl">Saved <span class="pk-saved-count" id="pkSavedBadge" hidden="">0</span></span>
+      <span class="pk-nav-ico" aria-hidden="true">📝</span>
+      <span class="pk-nav-lbl">My Notes <span class="pk-saved-count" id="pkSavedBadge" hidden="">0</span></span>
     </button>
     <button type="button" class="pk-nav-btn" data-pk-tab="eat">
       <span class="pk-nav-ico" aria-hidden="true">🍲</span>
@@ -4570,7 +4649,8 @@ by measuring behavior in surviving butterflies, this study will help clarify how
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
         <button type="button" class="pk-export-btn primary" id="pkNoteDoneBtn" style="flex:1;padding:0.6rem;">✓ Done</button>
-        <button type="button" class="pk-export-btn" id="pkNoteToEmailBtn" style="padding:0.6rem;">✉️ Email to Speaker →</button>
+        <button type="button" class="pk-export-btn" id="pkNoteSeeAllBtn" style="padding:0.6rem;">📋 See all my notes</button>
+        <button type="button" class="pk-export-btn" id="pkNoteToEmailBtn" style="padding:0.6rem;">✉️ Email Speaker →</button>
       </div>
     </div>
   </dialog>
@@ -4668,14 +4748,36 @@ by measuring behavior in surviving butterflies, this study will help clarify how
     updateSavedCounter();
   }
 
+  function getNotedCount() {
+    let n = 0;
+    Object.keys(notes).forEach(k => { if (hasNote(k)) n++; });
+    return n;
+  }
+
+  const seeMyNotesTopBtn = document.getElementById("pkSeeMyNotesTopBtn");
+  const savedFilterBar = document.getElementById("pkSavedFilterBar");
+  const filterAllSavedBtn = document.getElementById("pkFilterAllSaved");
+  const filterNotesOnlyBtn = document.getElementById("pkFilterNotesOnly");
+  const filterStarsOnlyBtn = document.getElementById("pkFilterStarsOnly");
+  let savedSubFilter = "all";
+
   function updateSavedCounter() {
     const total = getSavedOrNotedIds().size;
+    const nCount = getNotedCount();
+    const sCount = saved.size;
     if (savedBadge) {
       savedBadge.textContent = String(total);
       savedBadge.hidden = total === 0;
     }
-    if (clearSavedBtn) clearSavedBtn.hidden = saved.size === 0;
+    if (seeMyNotesTopBtn) {
+      seeMyNotesTopBtn.textContent = nCount > 0 ? `📝 See my notes (${nCount})` : "📝 See my notes";
+    }
+    if (filterAllSavedBtn) filterAllSavedBtn.textContent = `All (${total})`;
+    if (filterNotesOnlyBtn) filterNotesOnlyBtn.textContent = `📝 My Notes (${nCount})`;
+    if (filterStarsOnlyBtn) filterStarsOnlyBtn.textContent = `⭐ Starred (${sCount})`;
+    if (clearSavedBtn) clearSavedBtn.hidden = sCount === 0;
     if (exportBar) exportBar.hidden = total === 0;
+    if (savedFilterBar) savedFilterBar.hidden = total === 0;
   }
 
   function syncStarsUI() {
@@ -4690,35 +4792,85 @@ by measuring behavior in surviving butterflies, this study will help clarify how
     if (activeTab === "saved") renderSavedView();
   }
 
+  function setSavedSubFilter(mode) {
+    savedSubFilter = mode;
+    document.querySelectorAll(".pk-saved-filter-pill").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-saved-filter") === mode);
+    });
+    renderSavedView();
+  }
+
+  document.querySelectorAll(".pk-saved-filter-pill").forEach(b => {
+    b.addEventListener("click", () => setSavedSubFilter(b.getAttribute("data-saved-filter") || "all"));
+  });
+
+  function jumpToMyNotesView() {
+    if (searchInput && searchInput.value) {
+      searchInput.value = "";
+    }
+    const nCount = getNotedCount();
+    savedSubFilter = nCount > 0 ? "notes" : "all";
+    document.querySelectorAll(".pk-saved-filter-pill").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-saved-filter") === savedSubFilter);
+    });
+    switchTab("saved");
+  }
+
+  if (seeMyNotesTopBtn) {
+    seeMyNotesTopBtn.addEventListener("click", jumpToMyNotesView);
+  }
+
   function renderSavedView() {
     if (!savedList || !savedEmpty) return;
     savedList.innerHTML = "";
-    const keepIds = getSavedOrNotedIds();
-    if (keepIds.size === 0) {
+    const allIds = getSavedOrNotedIds();
+    if (allIds.size === 0) {
       savedEmpty.hidden = false;
       if (exportBar) exportBar.hidden = true;
+      if (savedFilterBar) savedFilterBar.hidden = true;
       return;
     }
-    savedEmpty.hidden = true;
     if (exportBar) exportBar.hidden = false;
+    if (savedFilterBar) savedFilterBar.hidden = false;
+
+    const matchFilter = id => {
+      if (savedSubFilter === "notes") return hasNote(id);
+      if (savedSubFilter === "stars") return saved.has(id);
+      return allIds.has(id);
+    };
 
     // Clone matching originals in programme order (talks/plenaries first, then posters)
     const originals = Array.from(document.querySelectorAll("#pk-view-schedule .pk-item, #pk-view-posters .pk-item"))
-      .filter(el => keepIds.has(el.getAttribute("data-pk-id")));
+      .filter(el => matchFilter(el.getAttribute("data-pk-id")));
+
+    if (originals.length === 0) {
+      savedEmpty.hidden = false;
+      return;
+    }
+    savedEmpty.hidden = true;
 
     originals.forEach(orig => {
       const id = orig.getAttribute("data-pk-id");
       const clone = orig.cloneNode(true);
       clone.removeAttribute("id");
       clone.style.display = "";
-      if (hasNote(id)) clone.open = true;
+      clone.open = false; // Keep long abstract collapsed so notes are immediately scannable!
       const ta = clone.querySelector(".pk-note-input");
       if (ta) ta.value = notes[id] || "";
       const noteBtn = clone.querySelector("[data-open-note-id]");
       if (noteBtn) {
         const noted = hasNote(id);
         noteBtn.classList.toggle("has-note", noted);
-        noteBtn.textContent = noted ? "📝 My note ✓" : "📝 Note";
+        noteBtn.textContent = noted ? "📝 Edit note ✓" : "📝 Add note";
+      }
+      if (hasNote(id)) {
+        const sumMain = clone.querySelector(".pk-sum-main");
+        if (sumMain) {
+          const preview = document.createElement("div");
+          preview.className = "pk-saved-note-preview";
+          preview.innerHTML = "<strong>📝 My note:</strong> " + escHtml(String(notes[id]).trim());
+          sumMain.appendChild(preview);
+        }
       }
       savedList.appendChild(clone);
     });
@@ -5043,6 +5195,18 @@ by measuring behavior in surviving butterflies, this study will help clarify how
   }
   if (noteCloseBtn) noteCloseBtn.addEventListener("click", () => closeDialog(noteDialog));
   if (noteDoneBtn) noteDoneBtn.addEventListener("click", () => closeDialog(noteDialog));
+  const noteSeeAllBtn = document.getElementById("pkNoteSeeAllBtn");
+  if (noteSeeAllBtn) {
+    noteSeeAllBtn.addEventListener("click", () => {
+      closeDialog(noteDialog);
+      jumpToMyNotesView();
+    });
+  }
+  if (modalNoteInput) {
+    modalNoteInput.addEventListener("input", () => {
+      if (activeTab === "saved") renderSavedView();
+    });
+  }
   if (noteDialog) {
     noteDialog.addEventListener("click", e => {
       if (e.target === noteDialog) closeDialog(noteDialog);
@@ -5063,17 +5227,20 @@ by measuring behavior in surviving butterflies, this study will help clarify how
   }
 
   document.addEventListener("click", e => {
-    if (e.target.closest("#pkExitSearchBtn")) {
-      if (searchInput) searchInput.value = "";
-      applyFilters();
+    const targetEl = (e.target && e.target.nodeType === 1) ? e.target : (e.target && e.target.parentElement ? e.target.parentElement : null);
+    if (!targetEl) return;
+
+    if (targetEl.closest("#pkExitSearchBtn")) {
+      e.preventDefault();
+      exitSearchAndShowAll();
       return;
     }
-    const jump = e.target.closest("[data-jump-tab]");
+    const jump = targetEl.closest("[data-jump-tab]");
     if (jump) {
       switchTab(jump.getAttribute("data-jump-tab"));
       return;
     }
-    const noteQuickBtn = e.target.closest("[data-open-note-id]");
+    const noteQuickBtn = targetEl.closest("[data-open-note-id]");
     if (noteQuickBtn) {
       e.preventDefault();
       e.stopPropagation();
@@ -5085,7 +5252,7 @@ by measuring behavior in surviving butterflies, this study will help clarify how
       });
       return;
     }
-    const askBtn = e.target.closest(".pk-ask-btn");
+    const askBtn = targetEl.closest(".pk-ask-btn");
     if (askBtn) {
       e.preventDefault();
       e.stopPropagation();
@@ -5097,7 +5264,7 @@ by measuring behavior in surviving butterflies, this study will help clarify how
       });
       return;
     }
-    const star = e.target.closest(".pk-star-btn");
+    const star = targetEl.closest(".pk-star-btn");
     if (star) {
       e.preventDefault();
       e.stopPropagation();
@@ -5127,6 +5294,8 @@ by measuring behavior in surviving butterflies, this study will help clarify how
 
   const pkShell = document.getElementById("pkShell");
   const searchWrap = document.querySelector(".pk-search-wrap");
+  const searchStatusText = document.getElementById("pkSearchStatusText");
+  const exitSearchBtn = document.getElementById("pkExitSearchBtn");
 
   function scrollSearchToTopOnMobile() {
     if (searchWrap && window.innerWidth <= 900) {
@@ -5135,6 +5304,23 @@ by measuring behavior in surviving butterflies, this study will help clarify how
         searchWrap.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
+  }
+
+  function exitSearchAndShowAll() {
+    if (searchInput) {
+      searchInput.value = "";
+      searchInput.blur();
+    }
+    // Ensure a full programme list is visible when user taps "Show all"
+    if (activeTab !== "schedule" && activeTab !== "posters") {
+      activeTab = "schedule";
+      navBtns.forEach(b => b.classList.toggle("is-active", b.getAttribute("data-pk-tab") === "schedule"));
+    }
+    if (activeTab === "schedule") {
+      activeDay = "all";
+      dayPills.forEach(p => p.classList.toggle("active", p.getAttribute("data-pk-day") === "all"));
+    }
+    applyFilters();
   }
 
   function applyFilters() {
@@ -5180,8 +5366,8 @@ by measuring behavior in surviving butterflies, this study will help clarify how
     document.querySelectorAll("#pk-view-schedule .pk-session-group").forEach(grp => {
       const d = grp.getAttribute("data-pk-day-item");
       const dayOk = q ? true : (activeDay === "all" || d === activeDay);
-      const visibleItems = grp.querySelectorAll(".pk-item:not([style*='display: none'])");
-      grp.style.display = (dayOk && visibleItems.length > 0) ? "" : "none";
+      const hasVisible = Array.from(grp.querySelectorAll(".pk-item")).some(it => it.style.display !== "none");
+      grp.style.display = (dayOk && hasVisible) ? "" : "none";
     });
 
     // Filter posters
@@ -5200,10 +5386,9 @@ by measuring behavior in surviving butterflies, this study will help clarify how
         searchStatus.hidden = false;
         searchStatus.classList.toggle("is-empty", matchCount === 0);
         const label = matchCount === 0
-          ? "No talks or posters match “" + escHtml(qRaw) + "”"
+          ? "No talks or posters match “" + qRaw + "”"
           : "🔍 Live filter: " + matchCount + (matchCount === 1 ? " match shown below" : " matches shown below");
-        searchStatus.innerHTML =
-          `<span>${label}</span><button type="button" class="pk-search-exit-btn" id="pkExitSearchBtn">Show all ✕</button>`;
+        if (searchStatusText) searchStatusText.textContent = label;
       } else {
         searchStatus.hidden = true;
       }
@@ -5216,13 +5401,26 @@ by measuring behavior in surviving butterflies, this study will help clarify how
     });
     searchInput.addEventListener("input", () => {
       applyFilters();
-      scrollSearchToTopOnMobile();
+    });
+  }
+  if (exitSearchBtn) {
+    exitSearchBtn.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      exitSearchAndShowAll();
+    });
+    exitSearchBtn.addEventListener("click", e => {
+      e.preventDefault();
+      exitSearchAndShowAll();
     });
   }
   if (clearSearchBtn) {
-    clearSearchBtn.addEventListener("click", () => {
-      searchInput.value = "";
-      applyFilters();
+    clearSearchBtn.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      exitSearchAndShowAll();
+    });
+    clearSearchBtn.addEventListener("click", e => {
+      e.preventDefault();
+      exitSearchAndShowAll();
     });
   }
 
