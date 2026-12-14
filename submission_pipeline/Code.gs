@@ -1625,8 +1625,8 @@ function handleMessageSpeaker_(ss, body) {
   if (!isValidEmailSimple_(senderEmail)) {
     throw new Error('Please enter a valid email address so the speaker can reply to you.');
   }
-  if (messageRaw.length < 5) {
-    throw new Error('Please write a slightly longer question or note (at least 5 characters).');
+  if (messageRaw.length < 2) {
+    throw new Error('Please write a question or note (at least 2 characters).');
   }
   if (messageRaw.length > 3000) {
     throw new Error('Message is too long (maximum 3,000 characters).');
