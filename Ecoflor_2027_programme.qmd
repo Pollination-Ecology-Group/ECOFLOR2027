@@ -231,7 +231,7 @@ cat('
     <span class="prog-stat-pill">🗣️ <strong>8</strong> Thematic Oral Sessions</span>
     <span class="prog-stat-pill">🌟 <strong>', nrow(orals), '</strong> Talks (', sum(orals$Final_format == "Oral"), ' Oral · ', sum(orals$Final_format == "Rising Star"), ' Rising Stars)</span>
     <span class="prog-stat-pill">🖼️ <strong>', nrow(posters), '</strong> Posters (All Presented Together)</span>
-    <span class="prog-stat-pill">🔬 <strong>2</strong> Workshops &amp; <strong>2</strong> Excursions</span>
+    <span class="prog-stat-pill">🔬 <strong>4</strong> Workshops &amp; <strong>2</strong> Excursions</span>
   </div>
 
   <div class="prog-actions-row">
@@ -268,7 +268,7 @@ cat('
   <h4>Wednesday 3 February</h4>
   <ul>
     <li><strong>09:30–10:00</strong> 📝 Morning registration <em>(workshops)</em></li>
-    <li><strong>10:00–13:00</strong> 🔬 <a href="#wednesday">Parallel Workshops 1 &amp; 2</a></li>
+    <li><strong>10:00–13:00</strong> 🔬 <a href="#wednesday">Parallel Workshops 1–4</a></li>
     <li><strong>13:00–14:00</strong> 🍲 Lunch break &amp; Main registration</li>
     <li><strong>14:00–16:30</strong> 💼 Networking &amp; Poster mounting</li>
     <li><strong>16:30–17:00</strong> 🎉 Opening ceremony &amp; welcome</li>
@@ -366,7 +366,7 @@ strip_html <- function(time, body, cls = "is-break") {
 # ── WEDNESDAY ──
 cat('<div class="prog-day-banner" id="wednesday"><h2>Wednesday 3 February 2027</h2><span class="prog-day-meta">Workshops · Networking · Opening Plenary</span></div>\n')
 strip_html("09:30–10:00", "📝 <strong>Morning Registration</strong> <em>(for workshop participants)</em>")
-strip_html("10:00–13:00", "🔬 <strong>Parallel Workshops:</strong><br>• <strong>Workshop 1:</strong> <em>Pollinators for Non-Entomologists</em> (Leader: Tadeáš Ryšan, max. 25 participants)<br>• <strong>Workshop 2:</strong> <em>Basic Introduction to YOLO and Visual Analytical Tools</em> (Leader: Jakub Štenc, max. 15 participants)")
+strip_html("10:00–13:00", "🔬 <strong>4 Parallel Hands-On Workshops:</strong><br>• <strong>Workshop 1:</strong> <em>Pollinators for Non-Entomologists</em> (Leader: Tadeáš Ryšan, max. 25)<br>• <strong>Workshop 2:</strong> <em>AI &amp; Computer Vision: YOLO Visual Tracking (Jakub Štenc) + SEPPI / BioCLIP 2 Workflow (Filip Bužleta &amp; Jana Jersáková)</em> (max. 50 — two rotating groups of 25 swapping at 11:30)<br>• <strong>Workshop 3:</strong> <em>Meta-analysis in Pollination Ecology: From Study Design to Synthesis</em> (Leader: Liam Kendall, max. 15)<br>• <strong>Workshop 4:</strong> <em>Inside the Floral Factory: Measuring Pollen and Nectar Production</em> (Leader: Jacek Jachuła, max. 15)")
 strip_html("13:00–14:00", "🍲 <strong>Lunch Break</strong> &amp; 📝 <strong>Main Conference Registration</strong>")
 strip_html("14:00–16:30", "💼 <strong>Networking Session:</strong> Mentoring and collaboration matching <em>(+ Registration &amp; Poster mounting)</em>")
 strip_html("16:30–17:00", "🎉 <strong>Opening Ceremony &amp; Welcome Address</strong> <em>(Velká zoologická posluchárna)</em>", "is-ceremony")
@@ -384,7 +384,7 @@ render_html_session(3)
 strip_html("15:35–16:25", "☕ <strong>Afternoon Coffee Break + <a href=\"#posters\">Poster Session</a></strong> <em>(50 min — dedicated poster viewing &amp; discussion)</em>", "is-poster-break")
 render_html_session(4)
 strip_html("18:00–19:00", '<div class="prog-plenary-strip-inner"><img src="images/people/plenary_baldock_sq.jpg" alt="Portrait of Dr Katherine Baldock" width="58" height="58" loading="lazy" class="prog-plenary-avatar"><div>🎤 <strong>Evening Plenary Talk — Dr Katherine Baldock:</strong> <a href="Ecoflor_2027_Book_of_abstracts.html#plenary-2" style="color:inherit; text-decoration:none;"><em>Managing urban greenspaces for pollinators and people: a network approach</em></a></div></div>', "is-plenary")
-strip_html("20:00–late", "🍻 <strong>Conference Dinner</strong> <em>(99 registered participants)</em>", "is-ceremony")
+strip_html("20:00–late", "🍻 <strong>Conference Dinner</strong> <em>(100 registered participants)</em>", "is-ceremony")
 
 # ── FRIDAY ──
 cat('<div class="prog-day-banner" id="friday"><h2>Friday 5 February 2027</h2><span class="prog-day-meta">Sessions 5–8 · Poster Sessions · General Assembly &amp; Awards</span></div>\n')
@@ -507,7 +507,7 @@ cat('
 \\hline
 09:30--10:00 & \\textbf{Morning registration} \\textit{(for workshop participants)} \\\\
 \\hline
-10:00--13:00 & \\textbf{Workshop 1:} \\textit{Pollinators for Non-Entomologists} (Leader: Tadeáš Ryšan) \\newline \\textbf{Workshop 2:} \\textit{Basic Introduction to YOLO and Visual Analytical Tools} (Leader: Jakub Štenc) \\\\
+10:00--13:00 & \\textbf{Workshop 1:} \\textit{Pollinators for Non-Entomologists} (Tadeáš Ryšan) \\newline \\textbf{Workshop 2:} \\textit{AI \\& Computer Vision: YOLO + SEPPI/BioCLIP 2} (Jakub Štenc, Filip Bužleta \\& Jana Jersáková; 2$\\times$25 rotating) \\newline \\textbf{Workshop 3:} \\textit{Meta-analysis in Pollination Ecology} (Liam Kendall) \\newline \\textbf{Workshop 4:} \\textit{Inside the Floral Factory: Measuring Pollen \\& Nectar Production} (Jacek Jachuła) \\\\
 \\hline
 13:00--14:00 & \\textbf{Lunch break} \\& \\textbf{Main conference registration} \\\\
 \\hline

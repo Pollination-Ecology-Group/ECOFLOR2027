@@ -48,7 +48,10 @@ SIGNATORY_ROLE <- "On behalf of the Organising Committee"
 
 # Workshops: exact titles (as typed in Workshop_attended) → length and date
 WORKSHOPS <- list(
-  # "Workshop title" = list(hours = 3, date = "Wednesday, February 3, 2027")
+  "Pollinators for Non-Entomologists" = list(hours = 3, date = "Wednesday, February 3, 2027"),
+  "AI & Computer Vision for Pollination Ecology: YOLO Visual Tracking & the SEPPI / BioCLIP 2 Workflow" = list(hours = 3, date = "Wednesday, February 3, 2027"),
+  "Meta-analysis in Pollination Ecology: From Study Design to Synthesis" = list(hours = 3, date = "Wednesday, February 3, 2027"),
+  "Inside the Floral Factory: A Hands-On Workshop on Measuring Pollen and Nectar Production" = list(hours = 3, date = "Wednesday, February 3, 2027")
 )
 
 # Encode images as Base64 so they work in self-contained HTML (no path issues)
@@ -394,7 +397,8 @@ message("\n--- [1/3] Attendance Certificates ---")
 
 attendance_data <- attendees %>%
   transmute(name, institution = Affiliation) %>%
-  filter(nzchar(name))
+  filter(nzchar(name)) %>%
+  distinct(name, .keep_all = TRUE)
 
 message("  Generating ", nrow(attendance_data), " attendance certificates...")
 att_dir <- file.path(OUTPUT_DIR, "1_attendance")
@@ -431,6 +435,7 @@ message("\n--- [2/3] Presentation Certificates ---")
 pres_data <- attendees %>%
   filter(Status == "Accepted", Final_format %in% c("Oral", "Rising Star", "Poster")) %>%
   transmute(
+    sub_id = Submission_ID,
     name,
     pres_type = ifelse(Final_format == "Poster", "Poster", "Oral"),
     pres_title = Title,
@@ -468,7 +473,7 @@ for (i in seq_len(nrow(pres_data))) {
   )
 
   html <- build_certificate_html(body, logo_ecoflor_b64, logo_aeet_b64, signature_b64)
-  out <- file.path(pres_dir, paste0(tolower(ptype), "_", safe_name(name), ".pdf"))
+  out <- file.path(pres_dir, paste0(tolower(ptype), "_", safe_name(row$sub_id), "_", safe_name(name), ".pdf"))
   generate_pdf(html, out)
 }
 

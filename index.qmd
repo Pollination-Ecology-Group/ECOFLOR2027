@@ -184,7 +184,7 @@ All ECOFLOR 2027 participants — whether presenting an oral talk or a poster �
 #### Wednesday 3 February {.programme-title}
 
 -   09:30–10:00 📝 **Morning registration** *(for workshop participants)*
--   10:00–13:00 🔬 [**Workshops**](#workshops): ["Pollinators for Non-Entomologists"](#workshops) & ["Introduction to YOLO and Visual Tools"](#workshops)
+-   10:00–13:00 🔬 [**4 Parallel Hands-On Workshops**](#workshops) *(Entomology · AI: YOLO & SEPPI/BioCLIP 2 · Meta-analysis · Pollen & Nectar)*
 -   13:00–14:00 🍲 **Lunch break** & 📝 [**Main registration**](#registration)
 -   14:00–16:30 💼 [**Networking**](#networking): Mentoring and collaboration matching
 -   16:30–17:00 🎉 **Opening ceremony & welcome**
@@ -235,10 +235,10 @@ All ECOFLOR 2027 participants — whether presenting an oral talk or a poster �
 ------------------------------------------------------------------------
 
 ::: {#workshops}
-## Workshops: Wednesday 3 February (10:00)
+## Workshops: Wednesday 3 February (10:00–13:00)
 :::
 
-Two hands-on workshops will be offered on the first day of the conference (starting at 10:00). Both are free for registered participants. Spaces are limited, so early registration is encouraged.
+Four parallel hands-on workshops will be offered on the first day of the conference (**Wednesday 3 February 2027, 10:00–13:00**; morning registration **09:30–10:00**). All four are free of charge for registered ECOFLOR 2027 participants. Spaces are strictly limited (**registration deadline: Sunday 10 January 2027** via the link sent to registered participants).
 
 ::: {style="text-align: center;"}
 #### Workshop 1: Pollinators for Non-Entomologists
@@ -256,16 +256,45 @@ The overall goal is not to provide species-level identification skills, but rath
 :::
 
 ::: {style="text-align: center;"}
-#### Workshop 2: Basic Introduction to YOLO and Visual Analytical Tools
+#### Workshop 2: AI & Computer Vision for Pollination Ecology — YOLO Visual Tracking & the SEPPI / BioCLIP 2 Workflow
 :::
 
 ::: {style="text-align: left;"}
-**Leader:** Jakub Štenc\
+**Leaders:** Jakub Štenc *(Part A, 90 min)* · Filip Bužleta & Jana Jersáková *(Part B, 90 min)*\
+**Capacity:** 50 participants *(two rotating groups of 25 swapping at 11:30 — every participant attends both 90-minute modules)*\
+**💻 Equipment / Prerequisite:** **Participants should bring their own computer/laptop (with R and RStudio installed) for full hands-on participation.**
+
+This two-part hands-on workshop covers complementary automated computer-vision approaches for studying pollinators and their interactions with plants. Participants split into two groups of 25 and rotate midway at 11:30 so everyone experiences both modules:
+
+- **Part A — Basic Introduction to YOLO and Visual Analytical Tools** *(Jakub Štenc, 90 min)*: Do you need to perform repetitive image or video analysis, count objects, recognize pollinator movement, or track plant growth without doing it manually? This module introduces automated visual analysis tools and the **YOLO (You Only Look Once)** framework, walking through practical pipelines and real examples to help jumpstart your own image and video tracking projects.
+- **Part B — Automated Pollinator Monitoring and Identification with the SEPPI & BioCLIP 2 Workflow** *(Filip Bužleta & Jana Jersáková, 90 min)*: Experience passive field data collection and processing using AI camera traps positioned above flowers. Working with a field dataset of 30–50 camera-trap images, participants will (1) import images into the SEPPI processing pipeline using the **BioCLIP 2** model with taxonomic and geographic filters (e.g. restricting predictions to European or regional insect taxa), (2) validate and refine model classifications in a dedicated verification interface, and (3) build a plant–pollinator interaction network and compute network metrics from the validated dataset in **R**.
+:::
+
+::: {style="text-align: center;"}
+#### Workshop 3: Meta-analysis in Pollination Ecology: From Study Design to Synthesis
+:::
+
+::: {style="text-align: left;"}
+**Leader:** Liam Kendall *(Lund University)*\
+**Capacity:** 15 participants\
+**💻 Equipment / Prerequisites:** **Participants should bring their own computer/laptop (with R and RStudio installed) for full hands-on participation.** Basic knowledge of R is recommended *(no prior experience with meta-analysis is required)*.
+
+This workshop introduces the practical steps involved in an ecological meta-analysis, using a global synthesis of daytime and nighttime pollination ([doi:10.1111/ele.70036](https://doi.org/10.1111/ele.70036)) as a case study. We will cover developing a clear synthesis question, finding and extracting literature data, choosing appropriate effect sizes, and accounting for non-independence among observations. Along the way, we will discuss common pitfalls, unexpected "Easter eggs" hidden in the literature, and lessons learned from combining studies with contrasting experimental designs.
+
+Using the dataset from this synthesis, part of the workshop will be dedicated to collectively exploring new research questions and brainstorming avenues for further analyses — with the aim of developing ideas toward a collaborative scientific publication and opportunities for interested participants to join as co-authors. Open to researchers at all career stages, including Master's and PhD students.
+:::
+
+::: {style="text-align: center;"}
+#### Workshop 4: Inside the Floral Factory: A Hands-On Workshop on Measuring Pollen and Nectar Production
+:::
+
+::: {style="text-align: left;"}
+**Leader:** Jacek Jachuła *(The National Institute of Horticultural Research, Skierniewice)*\
 **Capacity:** 15 participants
 
-Do you need to do repetitive image or video analysis and are tired of doing it manually? Do you need to count objects from images or videos? Recognize movement of pollinators or track your plants' growth? You don't need to do that manually anymore!
+Effective landscape management to support pollinators depends on identifying habitats that contribute most to the supply of nectar and pollen. Before we can assess floral food resources at the habitat or landscape scale, however, we need to start with the basics: how much nectar and pollen does a single flower produce?
 
-This workshop will introduce you to automated visual analysis tools and the YOLO (You Only Look Once) framework. We are not going to teach you everything, but during the workshop we will show you examples of pipelines and selected tools we have experience with. At the end of the workshop, we hope to point you in the direction to solve your particular questions and jumpstart your own image analysis projects.
+During this workshop, participants will learn practical, simple, and cost-effective laboratory methods for quantifying nectar, sugar, and pollen production in flowers using basic laboratory equipment. Each step will be accompanied by practical tips, discussion of common methodological challenges, and guidance on adapting the protocols across plant species. Participants will gain hands-on experience quantifying nectar and pollen production on live flowering plants using protocols applicable to virtually any species.
 :::
 
 ------------------------------------------------------------------------
